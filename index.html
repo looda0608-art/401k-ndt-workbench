@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>401(k) Nondiscrimination Testing Workbench — ADP/ACP</title>
+<meta name="description" content="Run the 2026 ADP/ACP nondiscrimination test from a census CSV or XLSX in your browser: HCE and key-employee screening, two-step leveling to the cent, catch-up recharacterization, top-heavy 3% minimum, §402(g)/§415(c) limits, 3/15 deadlines and the Form 5330 excise worksheet. 100% local — zero upload.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://loodatools.com/401k-ndt-workbench/">
+<meta name="theme-color" content="#070d17">
+<meta name="author" content="LoodaTools">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LoodaTools">
+<meta property="og:title" content="401(k) Nondiscrimination Testing Workbench — ADP/ACP">
+<meta property="og:description" content="A census-in, refunds-out 401(k) nondiscrimination testing workbench: ADP/ACP with two-step leveling, catch-up recharacterization, top-heavy, §402(g)/§415(c), correction deadlines and the §4979 excise worksheet. Runs entirely in your browser.">
+<meta property="og:url" content="https://loodatools.com/401k-ndt-workbench/">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://loodatools.com/401k-ndt-workbench/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+<meta property="og:image:alt" content="401(k) Nondiscrimination Testing Workbench — ADP/ACP, top-heavy, leveling">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://loodatools.com/401k-ndt-workbench/og.png">
+<meta name="twitter:title" content="401(k) Nondiscrimination Testing Workbench — ADP/ACP">
+<meta name="twitter:description" content="Census CSV/XLSX → ADP/ACP tests, two-step leveling to $0.01, catch-up recharacterization, top-heavy minimum, 402(g)/415(c) exceptions, deadlines and Form 5330. 100% in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23070d17'/%3E%3Ctext x='16' y='21' font-size='11' font-weight='700' text-anchor='middle' fill='%234fd1c5' font-family='Arial,sans-serif'%3E401k%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css?v=20261218a">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://loodatools.com/401k-ndt-workbench/#app",
+      "name": "401(k) Nondiscrimination Testing Workbench",
+      "url": "https://loodatools.com/401k-ndt-workbench/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript",
+      "description": "A browser-local 401(k) nondiscrimination testing workbench: upload a census CSV or XLSX and get the ADP and ACP tests, two-step leveling to the cent, §414(v) catch-up recharacterization, top-heavy test and 3% minimum, §410(b) coverage ratio, §402(g) and §415(c) exceptions, correction deadlines, the §4979 excise and Form 5330 worksheet, and QNEC / safe harbor alternatives. 100% local, no upload.",
+      "isAccessibleForFree": true,
+      "datePublished": "2026-12-18",
+      "dateModified": "2026-12-18",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "featureList": [
+        "Census CSV / XLSX import with column mapping and SSN / name / DOB discard",
+        "HCE (§414(q)) and key employee (§416(i)) screening with top-paid group and §318 family attribution",
+        "ADR / ACR to the nearest 0.01 percentage point, ADP and ACP tests with the three-band statutory limit",
+        "Two-step leveling (percentage leveling, then dollar leveling) tied out to $0.01",
+        "Catch-up recharacterization (§414(v)) with the 2026 $8,000 / $11,250 limits and Roth catch-up warning",
+        "Top-heavy 60% test and the 3% minimum contribution shortfall",
+        "§410(b) coverage ratio percentage, §402(g) excess deferrals and §415(c) excess annual additions",
+        "Correction deadlines (3/15, 6/30 EACA, 12/31), §4979 10% excise and Form 5330 worksheet",
+        "Fix options: refund, uniform QNEC, bottom-up QNEC (5% cap), 3% safe harbor nonelective, basic match",
+        "Printable testing report, correction schedule CSV, participant notice and Form 5330 CSV"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Web tools", "item": "https://loodatools.com/" },
+        { "@type": "ListItem", "position": 2, "name": "401(k) Nondiscrimination Testing Workbench", "item": "https://loodatools.com/401k-ndt-workbench/" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "What is 401(k) nondiscrimination testing?", "acceptedAnswer": { "@type": "Answer", "text": "The ADP test under IRC §401(k)(3) and the ACP test under §401(m)(2) compare the average deferral percentage (or contribution percentage) of highly compensated employees (HCEs) with that of non-highly compensated employees (NHCEs). The HCE average may not exceed a limit set by the NHCE average. If it does, the plan fails and must be corrected by distributing excess contributions, contributing a QNEC, or recharacterizing contributions as catch-up, generally within the 2½ months after the plan year end to avoid the 10% §4979 excise tax." } },
+        { "@type": "Question", "name": "How is the ADP limit calculated for 2026?", "acceptedAnswer": { "@type": "Answer", "text": "The statutory limit has three bands. If the NHCE ADP is 2% or less, the HCE ADP may be up to twice the NHCE ADP. If the NHCE ADP is more than 2% and no more than 8%, the HCE limit is the NHCE ADP plus 2 percentage points. If the NHCE ADP exceeds 8%, the HCE limit is 125% of the NHCE ADP. Example: NHCE ADP of 4.47% gives an HCE limit of 6.47%. The same three bands apply to the ACP test." } },
+        { "@type": "Question", "name": "What is the two-step leveling method for excess contributions?", "acceptedAnswer": { "@type": "Answer", "text": "Step 1 (percentage leveling): reduce the deferral percentage of the HCE with the highest actual deferral ratio down to the next-highest ratio, then reduce the top group toward the next ratio, repeating until the HCE average equals the limit. The sum of those dollar reductions is the total excess contribution. Step 2 (dollar leveling): distribute that dollar total starting with the HCE who contributed the most dollars — reduce that HCE to the next-highest dollar amount and continue until the total is used up. This is why the refund can go to an HCE other than the one with the highest percentage. Notice 97-2 and Treas. Reg. §1.401(k)-2(b)(2)." } },
+        { "@type": "Question", "name": "How is the actual deferral ratio rounded?", "acceptedAnswer": { "@type": "Answer", "text": "Each participant's ADR is the elective deferral for the plan year (excluding catch-up contributions) divided by testing compensation — which is capped at $360,000 for 2026 under §401(a)(17) — rounded to the nearest 0.01 percentage point, as Treas. Reg. §1.401(k)-2(a)(2) requires. The HCE and NHCE averages are then taken to the nearest 0.01 percentage point as well." } },
+        { "@type": "Question", "name": "Are catch-up contributions included in the ADP test?", "acceptedAnswer": { "@type": "Answer", "text": "No. §414(v) catch-up contributions are excluded from the ADP and ACP tests. An HCE's excess contribution may instead be recharacterized as a catch-up contribution if the plan permits it and the HCE has unused catch-up room: $8,000 for age 50 to 59 and $11,250 for age 60 to 63 in 2026. Starting in 2026, SECURE 2.0 §603 requires catch-up contributions for employees whose prior-year FICA wages exceeded $150,000 to be made as designated Roth contributions." } },
+        { "@type": "Question", "name": "How does the top-heavy test work?", "acceptedAnswer": { "@type": "Answer", "text": "Under §416 a defined contribution plan is top-heavy when more than 60% of the account balances belong to key employees: more than 5% owners, more than 1% owners earning over $150,000, and officers earning over $235,000 in 2026 (limited to the lesser of 50 or 10% of employees, at least 3). A top-heavy plan must give every non-key participant at least 3% of compensation (or the highest key-employee contribution rate, if lower). A safe harbor plan consisting only of deferrals and safe harbor contributions is exempt under §416(g)(4)(H)." } },
+        { "@type": "Question", "name": "What are the 2026 401(k) limits used here?", "acceptedAnswer": { "@type": "Answer", "text": "2026 limits from IRS Notice 2025-67: §402(g) elective deferral limit $24,500; age-50 catch-up $8,000; age 60–63 catch-up $11,250; §415(c) annual additions $72,000; §401(a)(17) compensation cap $360,000; HCE compensation threshold $160,000 (2025 compensation); key-employee officer threshold $235,000; Social Security wage base $184,500. The 2025 limits from Notice 2024-80 are also built in." } },
+        { "@type": "Question", "name": "When must a failed ADP or ACP test be corrected?", "acceptedAnswer": { "@type": "Answer", "text": "For a calendar-year plan, corrective distributions must be made within 2½ months after the plan year end — March 15 of the following year — to avoid the 10% excise tax under §4979. An eligible automatic contribution arrangement (EACA) gets 6 months, to June 30. The excise is reported on Form 5330, due the last day of the 15th month after the plan year end (March 31, 2028 for the 2026 plan year). After 12 months the plan is treated as failing the qualification requirement and needs EPCRS correction." } },
+        { "@type": "Question", "name": "Should I fix a failed ADP test with a refund or a QNEC?", "acceptedAnswer": { "@type": "Answer", "text": "A refund costs the employer nothing but takes money out of the HCEs' accounts (and forfeits the related match if the plan so provides). A QNEC is an employer contribution to NHCEs that raises the NHCE average so the test passes. A QNEC counts in the ADP test only up to the greater of 5% of compensation or two times the plan's representative contribution rate. A bottom-up (targeted) QNEC gives up to 5% to the lowest-paid NHCEs first and is usually the cheapest contribution fix; a uniform QNEC gives the same percentage to every NHCE." } },
+        { "@type": "Question", "name": "What happens when the ACP test fails?", "acceptedAnswer": { "@type": "Answer", "text": "Excess aggregate contributions — matching contributions and after-tax employee contributions above the limit — are distributed to HCEs using the same two-step leveling method as the ADP test. They cannot be recharacterized as catch-up contributions. If deferrals are refunded, the matching contributions attributable to them are forfeited under the plan's related-match rule." } },
+        { "@type": "Question", "name": "Does my census file leave my computer?", "acceptedAnswer": { "@type": "Answer", "text": "No. The census is parsed and tested entirely in your browser tab. There is no server, no upload and no analytics event that carries file data. SSN columns and employee-name columns are removed as soon as the file is parsed, and dates of birth are converted to age at plan-year end and then discarded. Participant notices identify people by Employee ID only." } },
+        { "@type": "Question", "name": "Does the workbench handle prior-year testing?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. With the NHCE test method set to prior-year, enter the prior plan year's NHCE ADP and ACP percentages (from that year's test) and the workbench compares the current-year HCE average with the limit derived from them. The current-year NHCE averages are still shown for reference." } },
+        { "@type": "Question", "name": "Is this a substitute for a TPA, CPA or ERISA counsel?", "acceptedAnswer": { "@type": "Answer", "text": "No. It is an educational estimate built on the 2026 statutory limits and the published regulations. It does not cover permitted disparity, the average benefit test for coverage below 70%, the §401(a)(4) general test, disaggregation of otherwise excludable employees, or controlled-group aggregation. Confirm the result with your TPA, recordkeeper or ERISA counsel before making distributions or filings. It is not tax or legal advice." } },
+        { "@type": "Question", "name": "Why do participants show as E001, E002 instead of names?", "acceptedAnswer": { "@type": "Answer", "text": "Employee names and SSNs are discarded the moment the census is parsed, so the workbench only ever holds the Employee ID, compensation, service, age and contribution amounts. That keeps the file on your computer and keeps personal identifiers out of the testing report, the correction schedule and the participant notices." } }
+      ]
+    }
+  ]
+}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-T49T0RE5WC"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-T49T0RE5WC');
+</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7997746626451818" crossorigin="anonymous"></script>
+<style id="ltb-css">
+.ltb{--ltb-line:rgba(128,138,152,.30);--ltb-fill:rgba(128,138,152,.09);--ltb-accent:var(--gold,var(--accent,#4cc9a8));
+max-width:1080px;margin:0 auto;padding:0 18px;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Malgun Gothic",sans-serif}
+.ltb *{box-sizing:border-box}
+.ltb .ltb-in{display:flex;align-items:center;gap:10px;min-width:0;padding:7px 8px 7px 12px;border:1px solid var(--ltb-line);border-radius:14px;background:var(--ltb-fill)}
+.ltb .ltb-lbl{flex:0 0 auto;font-size:12px;font-weight:800;line-height:1.2;opacity:.78;white-space:nowrap}
+.ltb .ltb-chips{display:flex;flex:1 1 auto;flex-wrap:nowrap;align-items:center;gap:6px;min-width:0;overflow-x:auto;overflow-y:hidden;white-space:nowrap;padding:1px 2px 3px;scrollbar-width:thin;scrollbar-color:rgba(128,138,152,.45) transparent}
+.ltb .ltb-chips::-webkit-scrollbar{height:4px}
+.ltb .ltb-chips::-webkit-scrollbar-thumb{background:rgba(128,138,152,.45);border-radius:4px}
+.ltb .ltb-a{display:inline-flex;flex:0 0 auto;align-items:center;padding:6px 11px;border:1px solid var(--ltb-line);border-radius:999px;color:inherit;text-decoration:none;font-size:12.5px;font-weight:700;line-height:1.2;white-space:nowrap;transition:background .15s,border-color .15s}
+.ltb .ltb-a:hover{border-color:var(--ltb-accent);background:rgba(128,138,152,.16)}
+.ltb .ltb-a[aria-current="page"]{font-weight:800;border-color:var(--ltb-accent);box-shadow:inset 0 0 0 1px var(--ltb-accent)}
+.ltb .ltb-a[aria-current="page"]::before{content:"";display:inline-block;width:5px;height:5px;margin-right:6px;border-radius:50%;background:var(--ltb-accent)}
+.ltb .ltb-hub{flex:0 0 auto;border-style:dashed;opacity:.82;margin-left:2px}
+@media (max-width:640px){.ltb{padding:0 14px}.ltb .ltb-in{padding:6px 6px 6px 9px;gap:8px}.ltb .ltb-lbl{font-size:11px}.ltb .ltb-a{font-size:12px;padding:6px 9px}}
+@media (max-width:420px){.ltb .ltb-lbl{display:none}}
+@media print{.ltb{display:none}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="#top">401(k) NDT Workbench</a>
+    <nav aria-label="Page sections">
+      <a href="#workbench">Workbench</a>
+      <a href="#limits2026">Limits</a>
+      <a href="#guide">Guide</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+  </div>
+</header>
+
+<nav class="ltb" id="ltb-nav" aria-label="US payroll and benefits — related tools">
+<div class="ltb-in">
+<span class="ltb-lbl">US payroll</span>
+<div class="ltb-chips" id="ltb-chips">
+<a class="ltb-a" href="/401k-ndt-workbench/" aria-current="page">401(k) NDT</a>
+<a class="ltb-a" href="/payroll-change-workbench/">Payroll</a>
+<a class="ltb-a" href="/ichra-dcfsa-calc/">ICHRA &amp; DCFSA</a>
+<a class="ltb-a" href="/w2-vs-1099-cost/">W-2 vs 1099</a>
+<a class="ltb-a" href="/rsu-withholding-gap/">RSU gap</a>
+</div>
+<a class="ltb-a ltb-hub" href="/en/">All tools</a>
+</div>
+</nav>
+
+<main id="top" class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">US retirement plan compliance · 2026 plan year · runs in your browser</p>
+    <h1>401(k) Nondiscrimination Testing Workbench — ADP/ACP, top-heavy and leveling, worked out from your census</h1>
+    <p class="lede"><strong>Short answer:</strong> load an employee census (CSV or XLSX) and the workbench classifies HCEs and key employees, runs the <strong>ADP</strong> and <strong>ACP</strong> tests to the nearest 0.01 percentage point, levels any excess to the cent with the two-step method of Notice 97-2, applies catch-up recharacterization, tests <strong>top-heavy</strong> and <strong>§410(b)</strong> coverage, flags §402(g) and §415(c) exceptions, and lays out the correction deadlines, the §4979 excise and the QNEC / safe harbor alternatives.</p>
+    <p class="lede">The census holds SSNs, names and pay, so none of it is uploaded. <strong>SSN and name columns are discarded on load; dates of birth become an age and are discarded too.</strong> Everything on this page runs inside your browser tab.</p>
+    <div class="badges">
+      <span class="badge">2026 limits — IRS Notice 2025-67</span>
+      <span class="badge">ADP · ACP · Top-Heavy · §410(b) · §402(g) · §415(c)</span>
+      <span class="badge">Two-step leveling to $0.01</span>
+      <span class="badge">No login · no upload</span>
+    </div>
+    <p class="privacy-banner" id="privacyBanner"><strong>100% Local Browser Processing — Zero Server Upload.</strong> Open F12 → Network and confirm 0 requests carrying file data while you load a census and run the test.</p>
+  </section>
+
+<div class="ad-slot" data-ad-slot="top" hidden aria-label="Advertisement"></div>
+
+  <div class="tabbar" role="tablist" aria-label="Workbench steps">
+    <button class="tabbtn" id="tab-census" type="button" role="tab" aria-selected="true" aria-controls="panel-census" data-tab="census"><span>1 · Census</span><span class="t-sub">CSV / XLSX · sample · validation</span></button>
+    <button class="tabbtn" id="tab-plan" type="button" role="tab" aria-selected="false" aria-controls="panel-plan" data-tab="plan" tabindex="-1"><span>2 · Plan setup</span><span class="t-sub">Year · method · eligibility</span></button>
+    <button class="tabbtn" id="tab-results" type="button" role="tab" aria-selected="false" aria-controls="panel-results" data-tab="results" tabindex="-1"><span>3 · Test results</span><span class="t-sub">ADP · ACP · top-heavy · coverage</span></button>
+    <button class="tabbtn" id="tab-refunds" type="button" role="tab" aria-selected="false" aria-controls="panel-refunds" data-tab="refunds" tabindex="-1"><span>4 · Refunds &amp; deadlines</span><span class="t-sub">Leveling · catch-up · Form 5330</span></button>
+    <button class="tabbtn" id="tab-fixes" type="button" role="tab" aria-selected="false" aria-controls="panel-fixes" data-tab="fixes" tabindex="-1"><span>5 · Fix options</span><span class="t-sub">QNEC · safe harbor · refund</span></button>
+    <button class="tabbtn" id="tab-reports" type="button" role="tab" aria-selected="false" aria-controls="panel-reports" data-tab="reports" tabindex="-1"><span>6 · Reports</span><span class="t-sub">PDF · CSV · notices</span></button>
+  </div>
+
+  <div id="workbench">
+
+  <!-- ══════════════ 1 · CENSUS ══════════════ -->
+  <section class="panel card" id="panel-census" role="tabpanel" aria-labelledby="tab-census">
+    <div class="card-head">
+      <h2>1 · Load the plan census</h2>
+      <div class="btns">
+        <button id="btnSample" class="btn primary small" type="button">Load Sample Company CSV (25 Employees)</button>
+        <button id="btnPasteToggle" class="btn small" type="button" aria-expanded="false">Paste from Excel</button>
+        <button id="btnChoose" class="btn small" type="button">Upload CSV / XLSX</button>
+        <input id="fileInput" type="file" accept=".csv,.tsv,.txt,.xlsx,.xlsm,.xls" hidden>
+      </div>
+    </div>
+
+    <div id="dropZone" class="dropzone" tabindex="0" role="button" aria-label="Drop a census CSV or XLSX file here">
+      <strong>Drop a census CSV or XLSX here</strong> <span class="dim">— or use the buttons above. Multiple files are merged (column names must match). Recognizes pay-system exports with dollar signs, quoted commas, blank cells, Total rows, a BOM and extra sensitive columns.</span>
+    </div>
+
+    <div id="pasteWrap" class="hidden">
+      <label for="pasteBox">Paste cells copied from Excel / Google Sheets (include the header row)</label>
+      <textarea id="pasteBox" class="pastebox" rows="6" spellcheck="false" placeholder="Employee ID&#9;DOB&#9;Compensation&#9;Pre-tax Deferral&#9;Employer Match&#10;E001&#9;1972-05-09&#9;$190,000&#9;$24,500&#9;$7,600"></textarea>
+      <div class="actions"><button id="btnParsePaste" class="btn primary small" type="button">Parse pasted table</button><span id="pasteMsg" class="small dim"></span></div>
+    </div>
+
+    <p id="censusStatus" class="statusline">No census loaded yet — press <strong>Load Sample Company CSV (25 Employees)</strong> to see the whole workbench with a worked example.</p>
+    <p id="privacyNote" class="hint"></p>
+
+    <details id="mapDetails" class="inner-details" hidden>
+      <summary>Column mapping — auto-detected from the header row (adjust any field that is wrong)</summary>
+      <p class="hint">The mapping is applied to the rows you already loaded; changing a field re-maps and re-runs every test instantly. SSN and name columns are never mapped — they were discarded at load.</p>
+      <div id="mapGrid" class="mapgrid"></div>
+    </details>
+
+    <div id="warnBox" class="warnbox"></div>
+
+    <div class="tablewrap" id="censusTable"></div>
+
+    <div class="actions">
+      <button id="btnToPlan" class="btn small" type="button">Next: plan setup →</button>
+      <span class="small dim" id="loadSummary"></span>
+    </div>
+  </section>
+
+  <!-- ══════════════ 2 · PLAN SETUP ══════════════ -->
+  <section class="panel card" id="panel-plan" role="tabpanel" aria-labelledby="tab-plan" hidden>
+    <div class="card-head">
+      <h2>2 · Plan design</h2>
+      <div class="btns"><button id="btnPlanDefault" class="btn small ghost" type="button">Reset plan design</button></div>
+    </div>
+
+    <div class="grid3">
+      <div class="field">
+        <label for="planYear">Plan year (limits)</label>
+        <select id="planYear"><option value="2026" selected>2026 — Notice 2025-67</option><option value="2025">2025 — Notice 2024-80</option></select>
+      </div>
+      <div class="field">
+        <label for="nhceMethod">NHCE test method</label>
+        <select id="nhceMethod"><option value="current" selected>Current-year NHCE (default)</option><option value="prior">Prior-year NHCE</option></select>
+      </div>
+      <div class="field">
+        <label for="minAge">Minimum age for eligibility</label>
+        <input id="minAge" type="number" min="0" max="21" step="1" value="21" inputmode="numeric">
+      </div>
+      <div class="field" id="priorAdpWrap">
+        <label for="priorNhceAdp">Prior-year NHCE ADP (%)</label>
+        <input id="priorNhceAdp" type="number" min="0" max="100" step="0.01" value="0" inputmode="decimal">
+      </div>
+      <div class="field" id="priorAcpWrap">
+        <label for="priorNhceAcp">Prior-year NHCE ACP (%)</label>
+        <input id="priorNhceAcp" type="number" min="0" max="100" step="0.01" value="0" inputmode="decimal">
+      </div>
+      <div class="field">
+        <label for="serviceHours">Service requirement (hours, 0 = none)</label>
+        <input id="serviceHours" type="number" min="0" max="2080" step="1" value="1000" inputmode="numeric">
+      </div>
+      <div class="field">
+        <label for="excludedClasses">Excluded classifications (comma-separated)</label>
+        <input id="excludedClasses" type="text" value="" placeholder="e.g. Union, Leased" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="correctionDate">Correction date (for §4979 excise)</label>
+        <input id="correctionDate" type="date" value="">
+      </div>
+      <div class="field">
+        <label for="thBasis">Top-heavy ratio basis</label>
+        <select id="thBasis"><option value="auto" selected>Auto — account balances if present</option><option value="balance">Account balance column</option><option value="contrib">YTD contributions (proxy)</option></select>
+      </div>
+    </div>
+
+    <div class="checks">
+      <label class="chk"><input id="capComp" type="checkbox" checked> Apply §401(a)(17) compensation cap ($360,000 for 2026)</label>
+      <label class="chk"><input id="topPaid" type="checkbox"> Top-paid group election (top 20% by pay)</label>
+      <label class="chk"><input id="catchUpAllowed" type="checkbox" checked> Plan permits §414(v) catch-up contributions</label>
+      <label class="chk"><input id="autoCatchUp" type="checkbox" checked> Auto-designate deferrals over the §402(g) limit as catch-up (age 50+)</label>
+      <label class="chk"><input id="eaca" type="checkbox"> Eligible automatic contribution arrangement (6/30 deadline)</label>
+      <label class="chk"><input id="qnecInAdp" type="checkbox"> Count employer nonelective as QNEC in the ADP test (up to 5% of pay)</label>
+      <label class="chk"><input id="thSafeHarbor" type="checkbox"> Top-heavy exemption — safe harbor plan under §416(g)(4)(H)</label>
+    </div>
+
+    <p class="hint" id="limitsInline"></p>
+    <p class="hint"><strong>What the engine assumes:</strong> a calendar-year plan; prior-year compensation for the HCE test (and as the proxy for the prior-year FICA wage tests) comes from a prior-year compensation column — otherwise current-year pay is used and flagged; the Ownership % column is the highest ownership held at any time in the current or prior year; compensation is testing compensation as reported on the census (capped at §401(a)(17) for the ratio tests, uncapped for the §415(c) 100%-of-pay limit); family attribution under §318 is one level (a related employee's ownership is added); the Account Balance column is the determination-date balance (12/31/2025 for a 2026 calendar plan year); top-paid group = prior-year pay over $160,000 and inside the top 20% by pay. Hours and age decide eligibility unless the census carries an Eligible (Y/N) column.</p>
+  </section>
+
+  <!-- ══════════════ 3 · TEST RESULTS ══════════════ -->
+  <section class="panel card" id="panel-results" role="tabpanel" aria-labelledby="tab-results" hidden>
+    <div class="card-head">
+      <h2>3 · Nondiscrimination test results</h2><span class="small dim" id="countsLine"></span>
+    </div>
+    <div id="summaryTiles" class="tiles"></div>
+    <div id="adpBody"></div>
+    <div id="acpBody"></div>
+    <div id="thBody"></div>
+    <div id="covBody"></div>
+    <div id="limitsBody"></div>
+  </section>
+
+  <!-- ══════════════ 4 · REFUNDS & DEADLINES ══════════════ -->
+  <section class="panel card" id="panel-refunds" role="tabpanel" aria-labelledby="tab-refunds" hidden>
+    <div class="card-head"><h2>4 · Corrective distributions, leveling and deadlines</h2></div>
+    <div id="refundHead"></div>
+    <div id="adpLvWrap"></div>
+    <div id="acpLvWrap"></div>
+    <div id="recharWrap"></div>
+    <div id="deadlineWrap"></div>
+    <p class="hint">Leveling follows Notice 97-2 and Treas. Reg. §1.401(k)-2(b)(2): Step 1 reduces the highest actual deferral ratios until the HCE average equals the limit and adds up the dollar reductions; Step 2 distributes that dollar total from the highest dollar contribution downward. Odd cents from an even split go to the lowest Employee IDs so the schedule always ties out to the penny.</p>
+  </section>
+
+  <!-- ══════════════ 5 · FIX OPTIONS ══════════════ -->
+  <section class="panel card" id="panel-fixes" role="tabpanel" aria-labelledby="tab-fixes" hidden>
+    <div class="card-head"><h2>5 · Fix options compared</h2></div>
+    <div id="fixBody"></div>
+    <div id="fixBottomUp"></div>
+    <div id="fixUniform"></div>
+    <p class="hint">QNECs counted in the ADP test are limited to the greater of 5% of compensation or two times the plan’s representative contribution rate (§1.401(k)-2(a)(6)(iv)). The workbench applies the 5% floor as the cap for the uniform and bottom-up simulations. Safe harbor costs are estimates for the current census and current deferral pattern (3% nonelective to every eligible employee; 100% of the first 3% plus 50% of the next 2% match) and would replace the ADP/ACP test for the next plan year if adopted before it begins.</p>
+  </section>
+
+  <!-- ══════════════ 6 · REPORTS ══════════════ -->
+  <section class="panel card" id="panel-reports" role="tabpanel" aria-labelledby="tab-reports" hidden>
+    <div class="card-head"><h2>6 · Reports &amp; files</h2></div>
+    <p class="hint">Everything below is generated in your browser from the data already on this page. Nothing is uploaded; downloads are built from memory.</p>
+    <div class="actions">
+      <button id="btnPrint" class="btn primary small" type="button">Print / save testing report (PDF)</button>
+      <button id="btnCsvSchedule" class="btn small" type="button">Correction schedule CSV</button>
+      <button id="btnCsv5330" class="btn small" type="button">Form 5330 worksheet CSV</button>
+      <button id="btnCsvJson" class="btn small" type="button">Full results JSON</button>
+    </div>
+    <div class="grid2" style="margin-top:14px">
+      <div class="field">
+        <label for="noticeSelect">Participant notice (cash refund)</label>
+        <select id="noticeSelect"></select>
+      </div>
+      <div class="actions" style="margin-top:0">
+        <button id="btnPrintNotice" class="btn small" type="button">Print notice</button>
+        <button id="btnCsvNotice" class="btn small" type="button">Notice CSV</button>
+      </div>
+    </div>
+    <div id="noticePreview" class="notice-preview"></div>
+    <div id="reportSummary" class="reportsum"></div>
+  </section>
+
+  </div><!-- /workbench -->
+
+<div class="ad-slot" data-ad-slot="result" hidden aria-label="Advertisement"></div>
+
+  <!-- ═══════════════ 2026 LIMITS ═══════════════ -->
+  <section id="limits2026" class="card">
+    <h2>2026 401(k) limits used by the tests</h2>
+    <div class="tablewrap">
+      <table class="tbl limtbl">
+        <thead><tr><th>Item</th><th class="num">2026</th><th class="num">2025</th><th>Code section</th></tr></thead>
+        <tbody>
+          <tr><td>Elective deferral limit</td><td class="num">$24,500</td><td class="num">$23,500</td><td>§402(g)(1)</td></tr>
+          <tr><td>Age 50+ catch-up</td><td class="num">$8,000</td><td class="num">$7,500</td><td>§414(v)(2)(B)(i)</td></tr>
+          <tr><td>Age 60–63 catch-up</td><td class="num">$11,250</td><td class="num">$11,250</td><td>SECURE 2.0 §109</td></tr>
+          <tr><td>Annual additions (§415(c))</td><td class="num">$72,000</td><td class="num">$70,000</td><td>§415(c)(1)(A)</td></tr>
+          <tr><td>Testing compensation cap</td><td class="num">$360,000</td><td class="num">$350,000</td><td>§401(a)(17)</td></tr>
+          <tr><td>HCE compensation threshold (prior-year pay)</td><td class="num">$160,000</td><td class="num">$160,000</td><td>§414(q)(1)(B)</td></tr>
+          <tr><td>Key-employee officer threshold</td><td class="num">$235,000</td><td class="num">$230,000</td><td>§416(i)(1)(A)(i)</td></tr>
+          <tr><td>Key-employee 1% owner threshold</td><td class="num">$150,000</td><td class="num">$150,000</td><td>§416(i)(1)(A)(ii)</td></tr>
+          <tr><td>Roth catch-up wage threshold (prior-year FICA)</td><td class="num">$150,000</td><td class="num">$145,000</td><td>SECURE 2.0 §603</td></tr>
+          <tr><td>Social Security wage base</td><td class="num">$184,500</td><td class="num">$176,100</td><td>SSA</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="hint">Sources: IRS Notice 2025-67 (2026), IRS Notice 2024-80 (2025), 26 CFR §1.401(k)-2, §1.401(m)-2, IRS Form 5330 instructions (12/2025). 2027 limits are published in the fall and are added when the notice is out.</p>
+  </section>
+
+  <!-- ═══════════════ GUIDE ═══════════════ -->
+  <section id="guide" class="card guide">
+    <h2>How 401(k) nondiscrimination testing works</h2>
+
+    <h3>What this workbench calculates</h3>
+    <p>The workbench takes an employee census and walks through the tests a 401(k) plan must pass every plan year: who counts as a highly compensated employee (HCE) under §414(q) and as a key employee under §416(i); who is eligible for the plan year; each participant's actual deferral ratio (ADR) and actual contribution ratio (ACR); the ADP test under §401(k)(3) and the ACP test under §401(m)(2); the two-step leveling of excess contributions and excess aggregate contributions; the §414(v) catch-up recharacterization; the top-heavy 60% test and the 3% minimum contribution; the §410(b) coverage ratio; §402(g) excess deferrals and §415(c) excess annual additions; the correction deadlines and the §4979 excise on Form 5330; and a comparison of the ways to fix a failed test — refund, uniform QNEC, bottom-up QNEC, or switching to a safe harbor design.</p>
+    <p>Each module feeds the next. Catch-up is stripped out before the ADR is computed; the ADR average sets the HCE limit; the leveling produces a total dollar excess; the dollar leveling assigns refunds to a different set of HCEs than the percentage step; refunding deferrals can also forfeit the related match; and the top-heavy minimum is tested against the employer contributions that are already in the census. That chain is why the result is built from one engine rather than five separate calculators.</p>
+
+    <h3>The ADP test and the three-band limit</h3>
+    <p>Every eligible participant's ADR is the elective deferral for the plan year divided by testing compensation, rounded to the nearest 0.01 percentage point (§1.401(k)-2(a)(2)). Elective deferral means pre-tax plus Roth deferrals, and it excludes catch-up contributions. Testing compensation is capped at $360,000 in 2026. A 0% deferral still puts the participant in the NHCE average — the denominator is everyone who is eligible, not only those who deferred.</p>
+    <p>The HCE average may not exceed the basic limit set by the NHCE average:</p>
+    <div class="tablewrap">
+      <table class="tbl limtbl">
+        <thead><tr><th>NHCE average</th><th>HCE limit</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td>2% or less</td><td>2 × NHCE average</td><td>NHCE 1.80% → HCE 3.60%</td></tr>
+          <tr><td>More than 2% and up to 8%</td><td>NHCE average + 2 percentage points</td><td>NHCE 4.47% → HCE 6.47%</td></tr>
+          <tr><td>More than 8%</td><td>125% of NHCE average</td><td>NHCE 9.00% → HCE 11.25%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>With the current-year method the NHCE average comes from this year's census. With the prior-year method the limit is derived from last year's NHCE average while the HCE average still comes from this year's deferrals. The ACP test uses the same three bands on the ACR: employer matching contributions plus after-tax employee contributions, again excluding catch-up.</p>
+
+    <h3>Two-step leveling, worked step by step</h3>
+    <p>When the HCE average is over the limit, the excess is not simply cut from the HCE with the highest ratio. Notice 97-2 and §1.401(k)-2(b)(2) prescribe a two-step method, and the second step is where most hand-built spreadsheets go wrong.</p>
+    <p><strong>Step 1 — percentage leveling.</strong> Reduce the deferral percentage of the HCE with the highest ADR down to the next-highest ADR. If the HCE average is still above the limit, reduce the top group down to the next ratio, and repeat until the average equals the limit. Add up the dollar reductions — that total is the total excess contribution. <strong>Step 2 — dollar leveling.</strong> Distribute that total from the HCE with the highest dollar deferral, reducing them to the next-highest dollar amount, then split the remainder across the tied group, and repeat until the total is used up.</p>
+    <p>The sample company in this workbench shows the split. Four HCEs have ADRs of 12.89%, 10.21%, 9.62% and 6.81% — an average of 9.88% — against an NHCE average of 4.47%, so the HCE limit is 6.47%. Step 1 levels the four ratios down to 6.47% and produces total excess contributions of <strong>$30,741.50</strong>. Step 2 starts with the HCE who deferred $25,500 (the 9.62% ratio), refunds $1,000 to bring them down to the $24,500 tie, and splits the remaining <strong>$29,741.50</strong> equally among the four HCEs. The result is a refund of $8,435.38 to the 9.62% HCE, $7,435.38 to the chief executive, and $7,435.37 to each of the other two — a different allocation than Step 1 alone would suggest. The catch-up recharacterization then moves the 12.89% HCE's $7,435.37 into catch-up, leaving $23,306.13 to be distributed in cash.</p>
+
+    <h3>Catch-up recharacterization and the 2026 Roth catch-up rule</h3>
+    <p>An HCE who is 50 or older can treat an excess contribution as a catch-up contribution instead of a refund, up to the unused catch-up limit: $8,000 for ages 50–59 and $11,250 for ages 60–63 in 2026. Only the ADP excess can be recharacterized — excess aggregate contributions from the ACP test cannot. Designated catch-up deferrals are left out of the ADR in the first place, so they never create an excess. SECURE 2.0 §603 adds a 2026 change: catch-up contributions by an employee whose prior-year FICA wages from the employer exceeded $150,000 must be designated Roth. The workbench flags any recharacterized catch-up for such an HCE so the refund is not recorded as pre-tax.</p>
+
+    <h3>Top-heavy plans and the 3% minimum</h3>
+    <p>A defined contribution plan is top-heavy when more than 60% of account balances belong to key employees. Key employees are more than 5% owners, more than 1% owners earning over $150,000, and officers earning over $235,000 in 2026 — with the number of officers capped at the lesser of 50 or 10% of employees (at least three). Family attribution under §318 brings a spouse's, child's or parent's ownership into the test. When the plan is top-heavy, every non-key participant who is still eligible must receive at least the lesser of 3% of compensation or the highest key-employee contribution rate; the workbench shows the required minimum, the employer contributions already in the census, and the shortfall. A safe harbor plan that consists only of elective deferrals and safe harbor contributions is exempt under §416(g)(4)(H).</p>
+    <p>The 60% ratio needs balances. If the census carries an Account Balance column the workbench uses it; if not it falls back to a clearly labelled YTD-contribution proxy. Tax-deferred growth makes the balance-based ratio the only statutory measure, so add balances for a definitive result.</p>
+
+    <h3>§402(g), §415(c) and §410(b)</h3>
+    <p>The §402(g) limit caps elective deferrals at $24,500 for 2026, plus the catch-up limit for eligible participants. An excess deferral must be refunded by April 15 of the following year or it is taxed twice. §415(c) caps annual additions — elective deferrals, employer match and nonelective contributions, and after-tax contributions, but not catch-up — at the lesser of $72,000 or 100% of compensation, and the excess is corrected with a returned employer contribution and, if late, a 10% excise. The §410(b) ratio percentage divides the percentage of NHCEs who benefit by the percentage of HCEs who benefit; 70% or better passes. A ratio below 70% requires the average benefit test, which this workbench flags for TPA review rather than modelling.</p>
+
+    <h3>The correction calendar and the §4979 excise</h3>
+    <p>For a calendar-year plan the deadlines fall in a fixed order:</p>
+    <div class="tablewrap">
+      <table class="tbl limtbl">
+        <thead><tr><th>Date (2026 plan year)</th><th>What it is</th></tr></thead>
+        <tbody>
+          <tr><td>March 15, 2027</td><td>2½-month deadline for corrective distributions and catch-up recharacterization — no §4979 excise if met</td></tr>
+          <tr><td>April 15, 2027</td><td>§402(g) excess deferral must be distributed to avoid double taxation</td></tr>
+          <tr><td>June 30, 2027</td><td>6-month deadline for an eligible automatic contribution arrangement (EACA)</td></tr>
+          <tr><td>December 31, 2027</td><td>12-month outer limit — after this the plan is treated as failing the qualification requirement and needs EPCRS</td></tr>
+          <tr><td>March 31, 2028</td><td>Form 5330 for the 10% §4979 excise — the last day of the 15th month after the plan year end</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Miss the deadline and the employer owes a 10% excise tax on the excess contributions and excess aggregate contributions for the plan year, reported on Form 5330. Enter a correction date in Plan setup to see the excise and the Form 5330 worksheet for your dates.</p>
+
+    <h3>Fixing a failure: refund, QNEC or safe harbor</h3>
+    <p><strong>Refund.</strong> Distribute the excess to HCEs. No employer cost, but the HCE loses the deferral and the plan may forfeit the matching contributions attributable to it. <strong>Uniform QNEC.</strong> The employer contributes the same percentage of pay for every eligible NHCE to raise the NHCE average to the level that lets the current HCE average pass. <strong>Bottom-up QNEC.</strong> Give up to 5% of compensation to the lowest-paid NHCEs first — each one adds a large ADR move for a small dollar amount, so this is usually the cheapest contribution fix. A QNEC counted in the ADP test is capped at the greater of 5% of compensation or twice the plan's representative contribution rate, and one QNEC cannot be used in both the ADP and ACP tests. <strong>Safe harbor.</strong> Adopting a 3% nonelective or a basic 4% match for the next plan year removes the ADP/ACP test altogether (and the 3% nonelective also satisfies the top-heavy minimum).</p>
+
+    <h3>Census checklist before you trust the numbers</h3>
+    <p>Most failed tests are census errors. Before filing anything, check that the census includes every employee who was eligible during the year, including people who terminated (a termination date alone does not remove someone who already met the eligibility requirements); that compensation is the plan's testing compensation definition and not another pay measure; that total deferrals match the payroll records and include designated catch-up separately; that ownership percentages and officers are filled in; and that a "Total" row or a repeated header line from a concatenated export was not read as an employee. The workbench flags duplicate IDs, zero compensation, deferrals larger than pay, missing ages, missing ownership and prior-year compensation gaps in the Census tab.</p>
+
+    <h3>What the workbench does not do</h3>
+    <p>It does not model permitted disparity on the ADP test, the average benefit test when the ratio percentage is below 70%, the §401(a)(4) general test or cross-testing, disaggregation of otherwise excludable employees (under 21 or under one year of service), controlled-group or affiliated-service-group aggregation, multiple-plan testing, or actual earnings on refunded contributions. It does not prepare Forms 1099-R or 5330 for filing. Confirm results with your TPA, recordkeeper, CPA or ERISA counsel before acting.</p>
+  </section>
+
+  <!-- ═══════════════ FAQ ═══════════════ -->
+  <section id="faq" class="card">
+    <h2>Frequently asked questions</h2>
+
+    <details class="faq"><summary>What is 401(k) nondiscrimination testing?</summary><p>The ADP test under IRC §401(k)(3) and the ACP test under §401(m)(2) compare the average deferral percentage (or contribution percentage) of highly compensated employees (HCEs) with that of non-highly compensated employees (NHCEs). The HCE average may not exceed a limit set by the NHCE average. If it does, the plan fails and must be corrected by distributing excess contributions, contributing a QNEC, or recharacterizing contributions as catch-up, generally within the 2½ months after the plan year end to avoid the 10% §4979 excise tax.</p></details>
+
+    <details class="faq"><summary>How is the ADP limit calculated for 2026?</summary><p>The statutory limit has three bands. If the NHCE ADP is 2% or less, the HCE ADP may be up to twice the NHCE ADP. If the NHCE ADP is more than 2% and no more than 8%, the HCE limit is the NHCE ADP plus 2 percentage points. If the NHCE ADP exceeds 8%, the HCE limit is 125% of the NHCE ADP. Example: NHCE ADP of 4.47% gives an HCE limit of 6.47%. The same three bands apply to the ACP test.</p></details>
+
+    <details class="faq"><summary>What is the two-step leveling method for excess contributions?</summary><p>Step 1 (percentage leveling): reduce the deferral percentage of the HCE with the highest actual deferral ratio down to the next-highest ratio, then reduce the top group toward the next ratio, repeating until the HCE average equals the limit. The sum of those dollar reductions is the total excess contribution. Step 2 (dollar leveling): distribute that dollar total starting with the HCE who contributed the most dollars — reduce that HCE to the next-highest dollar amount and continue until the total is used up. This is why the refund can go to an HCE other than the one with the highest percentage. Notice 97-2 and Treas. Reg. §1.401(k)-2(b)(2).</p></details>
+
+    <details class="faq"><summary>How is the actual deferral ratio rounded?</summary><p>Each participant's ADR is the elective deferral for the plan year (excluding catch-up contributions) divided by testing compensation — which is capped at $360,000 for 2026 under §401(a)(17) — rounded to the nearest 0.01 percentage point, as Treas. Reg. §1.401(k)-2(a)(2) requires. The HCE and NHCE averages are then taken to the nearest 0.01 percentage point as well.</p></details>
+
+    <details class="faq"><summary>Are catch-up contributions included in the ADP test?</summary><p>No. §414(v) catch-up contributions are excluded from the ADP and ACP tests. An HCE's excess contribution may instead be recharacterized as a catch-up contribution if the plan permits it and the HCE has unused catch-up room: $8,000 for age 50 to 59 and $11,250 for age 60 to 63 in 2026. Starting in 2026, SECURE 2.0 §603 requires catch-up contributions for employees whose prior-year FICA wages exceeded $150,000 to be made as designated Roth contributions.</p></details>
+
+    <details class="faq"><summary>How does the top-heavy test work?</summary><p>Under §416 a defined contribution plan is top-heavy when more than 60% of the account balances belong to key employees: more than 5% owners, more than 1% owners earning over $150,000, and officers earning over $235,000 in 2026 (limited to the lesser of 50 or 10% of employees, at least 3). A top-heavy plan must give every non-key participant at least 3% of compensation (or the highest key-employee contribution rate, if lower). A safe harbor plan consisting only of deferrals and safe harbor contributions is exempt under §416(g)(4)(H).</p></details>
+
+    <details class="faq"><summary>What are the 2026 401(k) limits used here?</summary><p>2026 limits from IRS Notice 2025-67: §402(g) elective deferral limit $24,500; age-50 catch-up $8,000; age 60–63 catch-up $11,250; §415(c) annual additions $72,000; §401(a)(17) compensation cap $360,000; HCE compensation threshold $160,000 (2025 compensation); key-employee officer threshold $235,000; Social Security wage base $184,500. The 2025 limits from Notice 2024-80 are also built in.</p></details>
+
+    <details class="faq"><summary>When must a failed ADP or ACP test be corrected?</summary><p>For a calendar-year plan, corrective distributions must be made within 2½ months after the plan year end — March 15 of the following year — to avoid the 10% excise tax under §4979. An eligible automatic contribution arrangement (EACA) gets 6 months, to June 30. The excise is reported on Form 5330, due the last day of the 15th month after the plan year end (March 31, 2028 for the 2026 plan year). After 12 months the plan is treated as failing the qualification requirement and needs EPCRS correction.</p></details>
+
+    <details class="faq"><summary>Should I fix a failed ADP test with a refund or a QNEC?</summary><p>A refund costs the employer nothing but takes money out of the HCEs' accounts (and forfeits the related match if the plan so provides). A QNEC is an employer contribution to NHCEs that raises the NHCE average so the test passes. A QNEC counts in the ADP test only up to the greater of 5% of compensation or two times the plan's representative contribution rate. A bottom-up (targeted) QNEC gives up to 5% to the lowest-paid NHCEs first and is usually the cheapest contribution fix; a uniform QNEC gives the same percentage to every NHCE.</p></details>
+
+    <details class="faq"><summary>What happens when the ACP test fails?</summary><p>Excess aggregate contributions — matching contributions and after-tax employee contributions above the limit — are distributed to HCEs using the same two-step leveling method as the ADP test. They cannot be recharacterized as catch-up contributions. If deferrals are refunded, the matching contributions attributable to them are forfeited under the plan's related-match rule.</p></details>
+
+    <details class="faq"><summary>Does my census file leave my computer?</summary><p>No. The census is parsed and tested entirely in your browser tab. There is no server, no upload and no analytics event that carries file data. SSN columns and employee-name columns are removed as soon as the file is parsed, and dates of birth are converted to age at plan-year end and then discarded. Participant notices identify people by Employee ID only.</p></details>
+
+    <details class="faq"><summary>Does the workbench handle prior-year testing?</summary><p>Yes. With the NHCE test method set to prior-year, enter the prior plan year's NHCE ADP and ACP percentages (from that year's test) and the workbench compares the current-year HCE average with the limit derived from them. The current-year NHCE averages are still shown for reference.</p></details>
+
+    <details class="faq"><summary>Is this a substitute for a TPA, CPA or ERISA counsel?</summary><p>No. It is an educational estimate built on the 2026 statutory limits and the published regulations. It does not cover permitted disparity, the average benefit test for coverage below 70%, the §401(a)(4) general test, disaggregation of otherwise excludable employees, or controlled-group aggregation. Confirm the result with your TPA, recordkeeper or ERISA counsel before making distributions or filings. It is not tax or legal advice.</p></details>
+
+    <details class="faq"><summary>Why do participants show as E001, E002 instead of names?</summary><p>Employee names and SSNs are discarded the moment the census is parsed, so the workbench only ever holds the Employee ID, compensation, service, age and contribution amounts. That keeps the file on your computer and keeps personal identifiers out of the testing report, the correction schedule and the participant notices.</p></details>
+  </section>
+
+  <!-- ═══════════════ SOURCES ═══════════════ -->
+  <section id="sources" class="card sources">
+    <h2>Primary sources</h2>
+    <ul>
+      <li>IRS Notice 2025-67 (2026 COLA limits) — <a href="https://www.irs.gov/pub/irs-drop/n-25-67.pdf" rel="noopener nofollow" target="_blank">irs.gov/pub/irs-drop/n-25-67.pdf</a></li>
+      <li>IRS Notice 2024-80 (2025 COLA limits) — <a href="https://www.irs.gov/pub/irs-drop/n-24-80.pdf" rel="noopener nofollow" target="_blank">irs.gov/pub/irs-drop/n-24-80.pdf</a></li>
+      <li>IRS COLA increases for dollar limitations — <a href="https://www.irs.gov/retirement-plans/cola-increases-for-dollar-limitations-on-benefits-and-contributions" rel="noopener nofollow" target="_blank">irs.gov/retirement-plans/cola-increases…</a></li>
+      <li>26 CFR §1.401(k)-2 (ADP test, leveling, catch-up) — <a href="https://www.ecfr.gov/current/title-26/section-1.401(k)-2" rel="noopener nofollow" target="_blank">ecfr.gov/current/title-26/section-1.401(k)-2</a></li>
+      <li>26 CFR §1.401(m)-2 (ACP test) — <a href="https://www.ecfr.gov/current/title-26/section-1.401(m)-2" rel="noopener nofollow" target="_blank">ecfr.gov/current/title-26/section-1.401(m)-2</a></li>
+      <li>IRS Notice 97-2 (two-step leveling method) — <a href="https://www.irs.gov/pub/irs-drop/n97-2.pdf" rel="noopener nofollow" target="_blank">irs.gov/pub/irs-drop/n97-2.pdf</a></li>
+      <li>Instructions for Form 5330 (12/2025) — <a href="https://www.irs.gov/instructions/i5330" rel="noopener nofollow" target="_blank">irs.gov/instructions/i5330</a></li>
+      <li>IRS 401(k) Fix-It Guide — <a href="https://www.irs.gov/retirement-plans/401k-plan-fix-it-guide-the-plan-failed-the-401k-adp-and-acp-nondiscrimination-tests" rel="noopener nofollow" target="_blank">irs.gov/retirement-plans/401k-plan-fix-it-guide…</a></li>
+    </ul>
+    <p class="hint">This workbench is an educational estimate and is not tax, legal or auditing advice. Verify results with your TPA, recordkeeper, CPA or ERISA counsel before making distributions or filing with the IRS.</p>
+  </section>
+
+<details class="basis">
+  <summary>Basis, scope and known limits — v1, 18 December 2026</summary>
+  <ul>
+    <li><strong>Basis date:</strong> 2026-12-18. Statutory limits: IRS Notice 2025-67 (2026) and Notice 2024-80 (2025). 2027 limits are not yet used.</li>
+    <li><strong>Included:</strong> §414(q) HCE (5% owner, prior-year pay, top-paid group, one-level §318 attribution); §416(i) key employee (5% owner, 1% owner &gt; $150,000, officer &gt; $235,000, 50/10%/3-officer cap); eligibility (age, hours, excluded class, Eligible override); ADR/ACR rounded to the nearest 0.01%p; ADP and ACP three-band limits with current-year or prior-year NHCE method; Notice 97-2 two-step leveling; §414(v) catch-up recharacterization and the SECURE 2.0 §603 Roth catch-up flag; top-heavy 60% ratio and minimum contribution; §410(b) ratio percentage; §402(g) and §415(c) exceptions; calendar-year deadlines and the §4979 10% excise with the Form 5330 worksheet; refund / uniform QNEC / bottom-up QNEC / 3% safe harbor nonelective / basic-match cost estimates.</li>
+    <li><strong>Not modelled:</strong> permitted disparity, the average benefit test, the §401(a)(4) general test and cross-testing, otherwise-excludable disaggregation (§410(b)(4)(B) — an HCE who has not met age/service stays in the ADP test here), controlled-group aggregation, full multi-level §318 attribution (children, grandchildren, parents, entities — a related-employee column is attributed one level), SECURE 2.0 long-term part-time eligibility (500 hours, 2 years), ownership held at any time in the current or prior year (the Ownership % column is taken as that maximum), allocated forfeitures in §415(c), earnings on refunds and related-match forfeiture netting, 1099-R, actual Form 5330 filing.</li>
+    <li><strong>Determination-date data:</strong> the top-heavy ratio uses the Account Balance column as of the determination date (for a 2026 calendar plan year, 12/31/2025). Prior-year compensation is used as the proxy for the prior-year FICA wage tests (HCE $160,000 and the SECURE 2.0 §603 Roth catch-up $150,000) because the census carries no FICA-wage column.</li>
+    <li><strong>Correction order:</strong> fix §402(g) excess deferrals first, then the ADP excess contributions (catch-up recharacterization before cash), then the ACP excess aggregate contributions; matching contributions attributable to refunded deferrals are forfeited or counted in ACP if the plan so provides (not netted here).</li>
+    <li><strong>Rounding:</strong> money in integer cents; ratios in 0.01 percentage points, round half up; Step-2 odd cents go to the lowest Employee IDs in the tied group.</li>
+    <li><strong>Privacy:</strong> SSN and name columns are dropped at parse time; DOB is converted to age at 12/31 and the column discarded; no network request carries census data.</li>
+  </ul>
+</details>
+
+<footer class="site">
+  <div class="wrap">
+    <p>401(k) Nondiscrimination Testing Workbench · 2026 plan year · Runs in your browser — no sign-up, no upload.</p>
+    <p><a href="https://loodatools.com/">All web tools</a> · <a href="https://loodatools.com/about/">About</a> · <a href="https://loodatools.com/contact/">Contact</a> · <a href="https://loodatools.com/privacy/">Privacy</a> · <a href="https://loodatools.com/terms/">Terms</a></p>
+  </div>
+</footer>
+
+<details class="updatelog">
+  <summary>Update log — v1, 2026-12-18</summary>
+  <ul>
+    <li><strong>v1 · 2026-12-18</strong> — First release: census CSV/XLSX import with SSN/name/DOB discard and column mapping, HCE and key-employee screening, ADP/ACP tests with the 2026 and 2025 limits, Notice 97-2 two-step leveling to $0.01, catch-up recharacterization and the SECURE 2.0 Roth catch-up flag, top-heavy 60% test with 3% minimum, §410(b) ratio percentage, §402(g)/§415(c) exceptions, correction deadlines and §4979 excise, refund vs QNEC vs safe harbor comparison, printable report and CSVs.</li>
+  </ul>
+</details>
+
+<div id="stickyBar" class="stickybar" role="status" aria-live="polite" hidden>
+  <div class="sticky-l1"><span class="sticky-k" id="stickyTitle">No census loaded</span><span class="sticky-v" id="stickyValue">—</span></div>
+  <div class="sticky-l2"><span id="stickySub">Load the sample census to start</span><button id="stickyGo" class="btn small primary" type="button">Results →</button></div>
+</div>
+
+<script src="vendor/xlsx.full.min.js?v=20261218a"></script>
+<script src="census-parser.js?v=20261218a"></script>
+<script src="engine.js?v=20261218a"></script>
+<script src="sample-data.js?v=20261218a"></script>
+<script src="app.js?v=20261218a"></script>
+<!-- looda:cfg -->
+<script>window.LOODA_PAGE={"key":"401k-ndt-workbench","name":"미국 401(k) NDT 워크벤치","name_en":"401(k) Nondiscrimination Testing Workbench","group":"미국 혜택·급여"};</script>
+<script src="/assets/looda-ux.js?v=20261218d" defer></script>
+<!-- /looda:cfg -->
+</body>
+</html>
