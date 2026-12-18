@@ -754,6 +754,10 @@
   /* ───────────── events ───────────── */
   function wire() {
     $('btnSample').addEventListener('click', loadSample);
+    if ($('btnSampleHero')) $('btnSampleHero').addEventListener('click', function () {
+      loadSample();
+      var el = $('workbench'); if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
     $('btnChoose').addEventListener('click', function () { $('fileInput').click(); });
     $('fileInput').addEventListener('change', function (e) { if (e.target.files && e.target.files[0]) handleFile(e.target.files[0]); });
     $('btnPasteToggle').addEventListener('click', function () {

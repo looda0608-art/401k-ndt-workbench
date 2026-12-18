@@ -25,7 +25,7 @@
 <meta name="twitter:title" content="401(k) Nondiscrimination Testing Workbench — ADP/ACP">
 <meta name="twitter:description" content="Census CSV/XLSX → ADP/ACP tests, two-step leveling to $0.01, catch-up recharacterization, top-heavy minimum, 402(g)/415(c) exceptions, deadlines and Form 5330. 100% in your browser.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23070d17'/%3E%3Ctext x='16' y='21' font-size='11' font-weight='700' text-anchor='middle' fill='%234fd1c5' font-family='Arial,sans-serif'%3E401k%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=20261218a">
+<link rel="stylesheet" href="style.css?v=20261218b">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -144,7 +144,11 @@ max-width:1080px;margin:0 auto;padding:0 18px;box-sizing:border-box;font-family:
   <section class="hero">
     <p class="eyebrow">US retirement plan compliance · 2026 plan year · runs in your browser</p>
     <h1>401(k) Nondiscrimination Testing Workbench — ADP/ACP, top-heavy and leveling, worked out from your census</h1>
-    <p class="lede"><strong>Short answer:</strong> load an employee census (CSV or XLSX) and the workbench classifies HCEs and key employees, runs the <strong>ADP</strong> and <strong>ACP</strong> tests to the nearest 0.01 percentage point, levels any excess to the cent with the two-step method of Notice 97-2, applies catch-up recharacterization, tests <strong>top-heavy</strong> and <strong>§410(b)</strong> coverage, flags §402(g) and §415(c) exceptions, and lays out the correction deadlines, the §4979 excise and the QNEC / safe harbor alternatives.</p>
+    <p class="lede"><strong>Short answer:</strong> load an employee census (CSV or XLSX) and the workbench runs the <strong>ADP</strong> and <strong>ACP</strong> nondiscrimination tests on the 2026 limits, levels any excess to the cent, and lays out the refund, QNEC and deadline options — all in your browser.</p>
+    <div class="hero-cta">
+      <button id="btnSampleHero" class="btn cta cta-lg" type="button">Load Sample Company CSV (25 Employees)</button>
+      <span class="hero-cta-note">Worked 25-employee example · no sign-up · nothing leaves your browser</span>
+    </div>
     <p class="lede">The census holds SSNs, names and pay, so none of it is uploaded. <strong>SSN and name columns are discarded on load; dates of birth become an age and are discarded too.</strong> Everything on this page runs inside your browser tab.</p>
     <div class="badges">
       <span class="badge">2026 limits — IRS Notice 2025-67</span>
@@ -173,7 +177,7 @@ max-width:1080px;margin:0 auto;padding:0 18px;box-sizing:border-box;font-family:
     <div class="card-head">
       <h2>1 · Load the plan census</h2>
       <div class="btns">
-        <button id="btnSample" class="btn primary small" type="button">Load Sample Company CSV (25 Employees)</button>
+        <button id="btnSample" class="btn cta small" type="button">Load Sample Company CSV (25 Employees)</button>
         <button id="btnPasteToggle" class="btn small" type="button" aria-expanded="false">Paste from Excel</button>
         <button id="btnChoose" class="btn small" type="button">Upload CSV / XLSX</button>
         <input id="fileInput" type="file" accept=".csv,.tsv,.txt,.xlsx,.xlsm,.xls" hidden>
@@ -487,8 +491,9 @@ max-width:1080px;margin:0 auto;padding:0 18px;box-sizing:border-box;font-family:
 </footer>
 
 <details class="updatelog">
-  <summary>Update log — v1, 2026-12-18</summary>
+  <summary>Update log — v1.1, 2026-12-18</summary>
   <ul>
+    <li><strong>v1.1 · 2026-12-18</strong> — Tighter two-line hero summary and an above-the-fold <em>Load Sample Company CSV</em> call-to-action.</li>
     <li><strong>v1 · 2026-12-18</strong> — First release: census CSV/XLSX import with SSN/name/DOB discard and column mapping, HCE and key-employee screening, ADP/ACP tests with the 2026 and 2025 limits, Notice 97-2 two-step leveling to $0.01, catch-up recharacterization and the SECURE 2.0 Roth catch-up flag, top-heavy 60% test with 3% minimum, §410(b) ratio percentage, §402(g)/§415(c) exceptions, correction deadlines and §4979 excise, refund vs QNEC vs safe harbor comparison, printable report and CSVs.</li>
   </ul>
 </details>
@@ -502,7 +507,7 @@ max-width:1080px;margin:0 auto;padding:0 18px;box-sizing:border-box;font-family:
 <script src="census-parser.js?v=20261218a"></script>
 <script src="engine.js?v=20261218a"></script>
 <script src="sample-data.js?v=20261218a"></script>
-<script src="app.js?v=20261218a"></script>
+<script src="app.js?v=20261218b"></script>
 <!-- looda:cfg -->
 <script>window.LOODA_PAGE={"key":"401k-ndt-workbench","name":"미국 401(k) NDT 워크벤치","name_en":"401(k) Nondiscrimination Testing Workbench","group":"미국 혜택·급여"};</script>
 <script src="/assets/looda-ux.js?v=20261218d" defer></script>

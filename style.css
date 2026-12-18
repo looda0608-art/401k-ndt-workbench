@@ -3,7 +3,8 @@
   --bg:#070d17; --panel:#0e1728; --panel-2:#111c2e; --bd:#1d2b44; --bd-2:#2a3b58;
   --tx:#e7eef8; --dim:#93a4bd; --dim-2:#6b7c96; --acc:#4fd1c5; --acc-2:#38bdf8;
   --good:#34d399; --bad:#f87171; --warn:#fbbf24; --chip:rgba(79,209,197,.12);
-  --mint:#4fd1c5; --blue:#5b93f7; --muted:#93a4bd; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --mint:#4fd1c5; --blue:#5b93f7; --muted:#93a4bd; --cta:#f59e0b; --cta-hover:#fbbf24; --cta-ink:#1c1400;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -22,6 +23,8 @@ a{color:var(--acc-2)}
 .hero h1{margin:0 0 12px;font-size:clamp(25px,3.8vw,37px);line-height:1.2;letter-spacing:-.02em;max-width:960px}
 .lede{color:var(--dim);font-size:15.5px;max-width:920px;margin:0 0 12px}
 .lede strong{color:var(--tx)}
+.hero-cta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:14px 0 12px}
+.hero-cta-note{font-size:12.8px;color:var(--dim)}
 .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
 .badge{font-size:12px;color:var(--tx);background:var(--chip);border:1px solid #1b3c48;border-radius:999px;padding:4px 11px;white-space:nowrap}
 .privacy-banner{margin:14px 0 0;padding:10px 13px;border:1px solid #1e4a44;border-radius:12px;background:rgba(52,211,153,.08);font-size:13.5px;color:var(--tx)}
@@ -47,6 +50,9 @@ code{font-family:var(--mono);font-size:11.8px;background:rgba(127,127,127,.12);b
 .btn{font-family:inherit;font-size:13.5px;font-weight:700;border-radius:10px;border:1px solid var(--bd-2);background:var(--panel-2);color:var(--tx);padding:9px 13px;cursor:pointer;min-height:38px}
 .btn:hover{border-color:var(--acc)}
 .btn.primary{background:var(--acc);border-color:var(--acc);color:#04241f}
+.btn.cta{background:var(--cta);border-color:var(--cta);color:var(--cta-ink);font-weight:800}
+.btn.cta:hover{background:var(--cta-hover);border-color:var(--cta-hover)}
+.btn.cta-lg{font-size:15.5px;padding:12px 20px;min-height:48px;border-radius:11px}
 .btn.ghost{background:transparent;color:var(--dim)}
 .btn.small{padding:7px 11px;font-size:12.5px;min-height:34px}
 .btn:focus-visible{outline:2px solid var(--acc-2);outline-offset:2px}
