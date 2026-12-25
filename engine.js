@@ -32,7 +32,7 @@
       catchUp6063: 11250,       // §414(v) age 60-63 (SECURE 2.0 §109)
       dc415: 70000,             // §415(c) annual additions
       compCap: 350000,          // §401(a)(17)
-      hce: 160000,              // §414(q)(1)(B) — prior-year (2024) compensation
+      hce: 155000,              // §414(q)(1)(B) — look-back year 2024 pay is tested against the 2024 limit ($155,000)
       keyOfficer: 230000,       // §416(i)(1)(A)(i)
       key1pct: 150000,          // §416(i)(1)(A)(ii) >1% owner threshold
       ssWageBase: 176100,
@@ -104,15 +104,16 @@
   function statLimitBp(nhceBp) {
     if (nhceBp <= 200) return nhceBp * 2;
     if (nhceBp <= 800) return nhceBp + 200;
-    return halfUpDiv(nhceBp * 5, 4); // 1.25 x, half up
+    // 1.25 x, rounded DOWN: an HCE average held in whole bp satisfies "not more than 1.25 x NHCE" only up to floor()
+    return Math.floor((nhceBp * 5) / 4);
   }
   /** smallest NHCE bp whose statutory limit is at least hceBp. */
   function requiredNhceBp(hceBp) {
     if (hceBp <= 0) return 0;
     if (hceBp <= 400) return Math.ceil(hceBp / 2);
     if (hceBp <= 1000) return hceBp - 200;
-    // smallest n with round_half_up(1.25 n) >= hceBp  →  ceil((4h - 2) / 5)
-    return Math.ceil((4 * hceBp - 2) / 5);
+    // smallest n with floor(1.25 n) >= hceBp  →  ceil(4h / 5)
+    return Math.ceil((4 * hceBp) / 5);
   }
 
   /* ────────────────────────── two-step leveling ────────────────────────── */
@@ -170,10 +171,13 @@
     for (i = 0; i < n; i++) {
       var it = items[i];
       var lv = (leveled[it.id] !== undefined) ? leveled[it.id] : it.bp;
-      var target = halfUpDiv(it.comp * Math.round(lv * 10000), 100000000); // comp * lv / 10000, cents, half up (lv may be fractional)
-      var reduction = it.dollars - target;
-      if (reduction < 0) reduction = 0;
-      if (reduction > it.dollars) reduction = it.dollars;
+      var reduction = 0;
+      if (leveled[it.id] !== undefined && lv < it.bp) { // only HCEs whose ratio was actually reduced carry a Step-1 amount
+        var target = halfUpDiv(it.comp * Math.round(lv * 10000), 100000000); // comp * lv / 10000, cents, half up (lv may be fractional)
+        reduction = it.dollars - target;
+        if (reduction < 0) reduction = 0;
+        if (reduction > it.dollars) reduction = it.dollars;
+      }
       totalExcess += reduction;
       step1.push({ id: it.id, leveledBp: lv, reductionCents: reduction });
     }
@@ -267,7 +271,9 @@
         if (e.hours != null && plan.serviceHours > 0 && e.hours < plan.serviceHours) return false;
         return true;
       });
-      pool.sort(function (a, b) { return (b.compCents - a.compCents) || (a.id < b.id ? -1 : 1); });
+      // ranked on look-back-year pay (§414(q)(3)); current-year pay only where no prior-year figure exists
+      var lookbackPay = function (x) { return x.priorCompCents != null ? x.priorCompCents : x.compCents; };
+      pool.sort(function (a, b) { return (lookbackPay(b) - lookbackPay(a)) || (a.id < b.id ? -1 : 1); });
       var topN = Math.max(1, Math.ceil(pool.length * 0.2));
       topPaid = {};
       for (i = 0; i < topN && i < pool.length; i++) topPaid[pool[i].id] = true;
@@ -297,6 +303,11 @@
       var owner5 = own > 5;
       var owner1 = own > 1;
       var compForHce = (e.priorCompCents != null ? e.priorCompCents : e.compCents) / 100;
+      // hired during the plan year with no prior-year figure: there is no look-back-year pay to test (§414(q)(1)(B)),
+      // so current-year pay must not make this person an HCE
+      var hireYr = /(\d{4})/.exec(String(e.hireDate || ''));
+      var newHireNoLookback = e.priorCompCents == null && !!hireYr && Number(hireYr[1]) === plan.year;
+      if (newHireNoLookback) compForHce = 0;
       var compHce = compForHce > lim.hce;
       var hceByComp = compHce && (!plan.topPaidElection || !!(topPaid && topPaid[e.id]));
       var hce = !!(owner5 || hceByComp);
@@ -312,13 +323,18 @@
         if (plan.serviceHours > 0 && e.hours != null && e.hours < plan.serviceHours) eligible = false;
         if (e.hours === 0) eligible = false;
       }
-      // an HCE who is otherwise excludable only by age / service is still included in the ADP test (§410(b)(4)(B))
-      if (hce && !excluded && e.hours !== 0) eligible = true;
+      // an HCE who is otherwise excludable only by age / service is still included in the ADP test (§410(b)(4)(B)) —
+      // but an explicit Eligible = N on the census always wins
+      var hceForced = false;
+      if (hce && !excluded && e.hours !== 0 && e.eligibleOverride !== 'N' && !eligible) { eligible = true; hceForced = true; }
 
       out.push({
         id: e.id,
         age: e.age,
         eligible: eligible,
+        eligibleOverride: e.eligibleOverride || '',
+        hceForcedEligible: hceForced,
+        newHireNoLookback: newHireNoLookback,
         excluded: excluded,
         hce: hce,
         key: key,
@@ -403,7 +419,8 @@
       p.excess415Cents = Math.max(0, annualAdditions - limit415);
 
       // SECURE 2.0 §603: Roth catch-up mandatory when prior-year FICA wages exceed the threshold
-      p.rothCatchUpRequired = (lim.rothCatchUp && p.compForHce > lim.rothCatchUp && age != null && age >= 50);
+      // (not in force before 2026 — administrative transition period, Notice 2023-62)
+      p.rothCatchUpRequired = !!(lim.year >= 2026 && lim.rothCatchUp && p.compForHce > lim.rothCatchUp && age != null && age >= 50);
     }
 
     var testPop = ps.filter(function (x) { return x.eligible && x.testingCompCents > 0; });
@@ -486,6 +503,12 @@
 
     /* ── validation warnings ── */
     var warnings = validate(plan, lim, ps, employees);
+    if (!adp.pass && adp.excess) {
+      var step2 = {};
+      for (i = 0; i < adp.excess.refunds.length; i++) step2[adp.excess.refunds[i].id] = adp.excess.refunds[i].cents;
+      var overlap = exc402g.filter(function (x) { return (step2[x.id] || 0) > 0; });
+      if (overlap.length) warnings.push({ level: 'warn', code: 'EXCESS_402G_AND_ADP', message: overlap.length + ' HCE(s) have both a §402(g) excess deferral and an ADP refund (' + overlap.slice(0, 5).map(function (x) { return x.id; }).join(', ') + '). The ADP distribution is reduced by excess deferrals already distributed for the year (§1.401(k)-2(b)(4)(i)); the two amounts are NOT netted in this schedule — do not pay both in full.' });
+    }
 
     return {
       version: VERSION, basisDate: BASIS_DATE, plan: plan, limits: lim,
@@ -513,6 +536,9 @@
     limitBp = statLimitBp(nhceAdpBp);
     pass = hceAdpBp <= limitBp;
     if (hce.length === 0) { pass = true; hceAdpBp = 0; }
+    // §1.401(k)-2(a)(1)(ii) / §1.401(m)-2(a)(1)(ii): no eligible NHCEs in the applicable year → the test is deemed satisfied
+    var deemedPass = false;
+    if (hce.length > 0 && priorNhceBp == null && nhce.length === 0) { pass = true; deemedPass = true; }
 
     var items = hce.map(function (x) {
       return { id: x.id, bp: x[bpKey], dollars: x[numKey], comp: x.testingCompCents };
@@ -530,6 +556,7 @@
       nhceAdpBpCurrent: avgBp(nhceBps),
       limitBp: limitBp,
       pass: pass,
+      deemedPass: deemedPass,
       headroomBp: limitBp - hceAdpBp,
       excess: excess
     };
@@ -599,9 +626,8 @@
       if (p.hours === 0) return false;
       return true;
     });
-    function benefiting(p) {
-      return p.eligible && (p.adpNumeratorCents > 0 || p.matchCents > 0 || p.nonelectiveCents > 0 || p.afterTaxCents > 0);
-    }
+    // §1.410(b)-3(a)(2)(i): under a §401(k)/(m) arrangement an employee benefits if eligible to defer, whether or not they do
+    function benefiting(p) { return p.eligible; }
     var hAll = nonExcludable.filter(function (p) { return p.hce; });
     var nAll = nonExcludable.filter(function (p) { return !p.hce; });
     var hBen = hAll.filter(benefiting);
@@ -660,6 +686,14 @@
 
     var hceAdpBp = adp.hceAdpBp;
     var targetNhceBp = requiredNhceBp(hceAdpBp);
+    out.targetNhceBp = targetNhceBp;
+    if (plan.nhceMethod === 'prior') {
+      // the limit comes from last year's NHCE ADP: a QNEC to this year's NHCEs cannot move it
+      var priorNote = 'Not available under prior-year testing: the limit is set by last year’s NHCE ADP, which a QNEC to this year’s NHCEs does not change (a QNEC for the prior year had to be contributed by the end of the year being tested).';
+      out.uniformQnec.note = priorNote;
+      out.bottomUpQnec.note = priorNote;
+      return out;
+    }
 
     // Uniform QNEC: same % of compensation to every eligible NHCE, counted up to 5% of comp.
     function nhceAdpWith(extraByIndex) {
@@ -698,17 +732,20 @@
     var order = nhce.slice().sort(function (a, b) { return a.testingCompCents - b.testingCompCents || (a.id < b.id ? -1 : 1); });
     var allocBp = order.map(function () { return 0; });
     var buDone = false, buTotal = 0;
+    // running sum of the NHCE ratios: only the participant being stepped changes, so the search is O(n x 500)
+    // instead of O(n² x 500) — same result, no browser freeze on a census of a few hundred NHCEs
+    var curBp = order.map(function (pm) { return bpFromRatio(pm.adpNumeratorCents, pm.testingCompCents); });
+    var sumBp = 0, k2;
+    for (k2 = 0; k2 < curBp.length; k2++) sumBp += curBp[k2];
     outer:
     for (var idx = 0; idx < order.length; idx++) {
+      var pm = order[idx];
       for (var step = 1; step <= 500; step++) {
         allocBp[idx] = step;
-        // compute NHCE ADP with the per-person QNEC percentages translated to dollars
-        var sumBp = 0;
-        for (var m = 0; m < order.length; m++) {
-          var pm = order[m];
-          var addC = halfUpDiv(pm.testingCompCents * Math.min(500, allocBp[m]), 10000);
-          sumBp += bpFromRatio(pm.adpNumeratorCents + addC, pm.testingCompCents);
-        }
+        var addC = halfUpDiv(pm.testingCompCents * step, 10000);
+        var newBp = bpFromRatio(pm.adpNumeratorCents + addC, pm.testingCompCents);
+        sumBp += newBp - curBp[idx];
+        curBp[idx] = newBp;
         var nb2 = avgBpN(sumBp, order.length);
         if (statLimitBp(nb2) >= hceAdpBp) { buDone = true; break outer; }
       }
@@ -728,14 +765,13 @@
         note: 'Even a bottom-up QNEC at the 5% per-person cap does not lift the NHCE ADP enough (the plan’s representative contribution rate would have to be tested for a larger QNEC).' };
     }
 
-    // recommended employer-cost option among contribution fixes
+    // recommended employer-cost option among the contribution fixes that cure THIS year's failure
+    // (the safe harbor rows are next-year designs and are never offered as the "fix")
     var cands = [];
     if (out.bottomUpQnec.feasible) cands.push({ key: 'bottomUpQnec', cost: out.bottomUpQnec.costCents });
     if (out.uniformQnec.feasible) cands.push({ key: 'uniformQnec', cost: out.uniformQnec.costCents });
-    cands.push({ key: 'shNonelective3', cost: out.shNonelective3.costCents });
-    cands.push({ key: 'shBasicMatch', cost: out.shBasicMatch.costCents });
     cands.sort(function (a, b) { return a.cost - b.cost; });
-    out.cheapestContributionFix = cands[0].key;
+    out.cheapestContributionFix = cands.length ? cands[0].key : '';
     out.targetNhceBp = targetNhceBp;
     return out;
   }
@@ -770,12 +806,43 @@
     var capped = ps.filter(function (p) { return p.compCapped; });
     if (capped.length) add('info', 'COMP_CAP', capped.length + ' participant(s) earn above the §401(a)(17) cap: testing compensation is capped at $' + lim.compCap.toLocaleString('en-US') + ' (' + plan.year + ').');
     if (plan.nhceMethod === 'prior') add('info', 'PRIOR_METHOD', 'Prior-year testing uses the prior-year NHCE ADP/ACP percentages you entered (' + plan.priorNhceAdpPct + '% / ' + plan.priorNhceAcpPct + '%); the current-year NHCE averages are shown for reference only.');
-    if (plan.year === 2026) add('info', 'LIMITS_2026', 'Statutory limits: IRS Notice 2025-67 (2026). 2027 limits are published in the fall — the tool is updated when the next notice is out.');
+    if (plan.year === 2026) add('info', 'LIMITS_2026', 'Statutory limits: IRS Notice 2025-67 (2026). The 2027 limits (IRS Notice 2026-66) are published but are not built into this version.');
     else add('info', 'LIMITS_2025', 'Statutory limits: IRS Notice 2024-80 (2025).');
     var unpaidCatch = ps.filter(function (p) { return p.catchUpCents > 0 && p.catchUpLimitCents === 0; });
     if (unpaidCatch.length) add('warn', 'CATCHUP_NOT_ELIGIBLE', unpaidCatch.length + ' participant(s) show catch-up deferrals but are not catch-up eligible (under 50, or catch-up is turned off in Plan setup). Those dollars count in the ADP test.');
     var cuOver = ps.filter(function (p) { return p.catchUpCents > p.catchUpLimitCents && p.catchUpLimitCents > 0; });
     if (cuOver.length) add('warn', 'CATCHUP_OVER_LIMIT', cuOver.length + ' participant(s) show catch-up deferrals above the ' + plan.year + ' catch-up limit; the excess is treated as a §402(g) excess deferral.');
+
+    function idList(list) { return list.slice(0, 5).map(function (p) { return p.id; }).join(', ') + (list.length > 5 ? ' …' : ''); }
+    var cuLow = ps.filter(function (p) { return p.effectiveCatchUpCents > Math.max(0, p.totalDeferralCents - lim.deferral * 100); });
+    if (cuLow.length) add('warn', 'CATCHUP_BELOW_402G', cuLow.length + ' participant(s) have catch-up dollars left out of the ADP test although their total deferrals are not over the §402(g) limit by that amount (' + idList(cuLow) + '). A deferral is a catch-up contribution only where it exceeds a statutory, plan-imposed or ADP limit (§1.414(v)-1(b)); unless the plan has its own deferral cap, move those dollars to the regular deferral column.');
+    var paidIn = ps.filter(function (p) { return !p.eligible && !p.excluded && p.eligibleOverride !== 'N' && (p.adpNumeratorCents > 0 || p.matchCents > 0 || p.afterTaxCents > 0); });
+    if (paidIn.length) add('warn', 'CONTRIBUTED_BUT_INELIGIBLE', paidIn.length + ' employee(s) deferred or received a match this year but are treated as not eligible (' + idList(paidIn) + '). Anyone who was able to defer was an eligible employee: they belong in the ADP/ACP test — set Eligible = Y, or check the age / service settings.');
+    var hoursOut = ps.filter(function (p) {
+      return !p.eligible && !p.excluded && !p.eligibleOverride && plan.serviceHours > 0 && p.hours != null && p.hours > 0 &&
+        p.hours < plan.serviceHours && !(p.age != null && p.age < plan.minAge) && paidIn.indexOf(p) < 0;
+    });
+    if (hoursOut.length) add('warn', 'HOURS_EXCLUDED', hoursOut.length + ' employee(s) are treated as not eligible only because this year’s hours are below the service requirement (' + idList(hoursOut) + '). Someone who entered the plan in an earlier year stays an eligible employee whatever this year’s hours — set Eligible = Y for them, or they are missing from the ADP/ACP averages and the top-heavy minimum.');
+    var forced = ps.filter(function (p) { return p.hceForcedEligible; });
+    if (forced.length) add('warn', 'HCE_FORCED_ELIGIBLE', forced.length + ' HCE(s) are counted in the tests although they do not meet the age / service settings (' + idList(forced) + '). If they have not entered the plan they are not eligible employees and their ratios pull the HCE average down — set Eligible = N for them.');
+    if (plan.excludedClasses) {
+      var terms = String(plan.excludedClasses).split(/[,;|]/).map(function (t) { return t.trim().toLowerCase(); }).filter(function (t) { return !!t; });
+      var hit = {}, loose = [], cls;
+      for (i = 0; i < ps.length; i++) if (ps[i].excluded) hit[ps[i].classification] = (hit[ps[i].classification] || 0) + 1;
+      for (cls in hit) if (terms.indexOf(cls.trim().toLowerCase()) < 0) loose.push('"' + cls + '" (' + hit[cls] + ')');
+      if (loose.length) add('warn', 'EXCLUDED_CLASS_PARTIAL', 'Excluded classifications are matched as substrings; these values were excluded without being an exact match: ' + loose.slice(0, 6).join(', ') + '. Check that, for example, "Non-Union" was not swept up by "Union".');
+    }
+    var ownMax = 0;
+    for (i = 0; i < employees.length; i++) ownMax = Math.max(ownMax, Number(employees[i].ownershipPct) || 0);
+    if (ownMax > 0 && ownMax <= 1) add('warn', 'OWNERSHIP_FRACTION', 'Every ownership value is 1 or less (largest: ' + ownMax + '). A percent-formatted Excel column arrives as a fraction (0.6 = 60%), and the tests read 0.6 as 0.6%, so 5% owners and key employees are missed. Enter percent points (60) if these are fractions.');
+    var unread = [];
+    for (i = 0; i < employees.length; i++) if (employees[i].unreadable && employees[i].unreadable.length) unread.push(employees[i].id + ' [' + employees[i].unreadable.join(', ') + ']');
+    if (unread.length) add('warn', 'UNREADABLE_AMOUNT', unread.length + ' row(s) have amount cells that are not blank but could not be read as numbers and were treated as blank / $0: ' + unread.slice(0, 5).join('; ') + (unread.length > 5 ? ' …' : '') + '. Fix the cells (digits only) and reload.');
+    var newHires = ps.filter(function (p) { return p.newHireNoLookback; });
+    if (newHires.length) add('info', 'NEW_HIRE_NO_LOOKBACK', newHires.length + ' employee(s) were hired in ' + plan.year + ' and have no prior-year compensation (' + idList(newHires) + '): they are not HCEs by compensation for ' + plan.year + ' (5% owners still are).');
+    var nNhce = ps.filter(function (p) { return p.eligible && !p.hce && p.testingCompCents > 0; }).length;
+    var nHce = ps.filter(function (p) { return p.eligible && p.hce && p.testingCompCents > 0; }).length;
+    if (nHce > 0 && nNhce === 0 && plan.nhceMethod !== 'prior') add('warn', 'NO_NHCE', 'No eligible NHCEs in the test population — the ADP and ACP tests are deemed satisfied (§1.401(k)-2(a)(1)(ii), §1.401(m)-2(a)(1)(ii)). Check the census if you expected NHCEs.');
     return w;
   }
 

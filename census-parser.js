@@ -30,7 +30,7 @@
     { key: 'ownership', label: 'Ownership %', aliases: ['ownership', 'ownershippct', 'ownershippercentage', 'ownership%', 'owner%', 'ownerpct', 'stockownership', 'ownershippercent', 'owner', 'votingstock'] },
     { key: 'officer', label: 'Officer flag', aliases: ['officer', 'officerflag', 'isofficer', 'officery/n', 'officeryn', 'officer?', 'is officer'] },
     { key: 'classification', label: 'Job classification / union / employee type', aliases: ['jobclassification', 'classification', 'employeetype', 'employeeclassification', 'unionstatus', 'union', 'class', 'jobcategory', 'jobtitle', 'position', 'department', 'category', 'employeegroup', 'status'] },
-    { key: 'eligible', label: 'Eligible override (Y/N, optional)', aliases: ['eligible', 'eligibleflag', 'participant', 'participating', 'planeligible', 'eligibleyn', 'eligibley/n'] },
+    { key: 'eligible', label: 'Eligible override (Y/N, optional)', aliases: ['eligible', 'eligibleflag', 'planeligible', 'eligibleyn', 'eligibley/n'] }, // not 'participant' / 'participating': a non-deferring employee is still eligible
     { key: 'entryDate', label: 'Plan entry date (optional)', aliases: ['planentrydate', 'entrydate', 'dateofentry', 'entry'] },
     { key: 'hireDate', label: 'Hire date', aliases: ['hiredate', 'dateofhire', 'hire', 'originalhiredate', 'startdate', 'dateofemployment', 'hiredt'] },
     { key: 'terminationDate', label: 'Termination date', aliases: ['terminationdate', 'dateoftermination', 'termdate', 'termination', 'enddate', 'dateofterm', 'term'] },
@@ -121,10 +121,18 @@
     s = s.replace(/[$,\s%]/g, '');
     if (s === '' || s === '-') return neg ? 0 : null;
     if (/^-/.test(s)) { neg = !neg; s = s.slice(1); }
-    if (!/^\d*\.?\d+$/.test(s)) return null;
+    if (!/^(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s)) return null; // 24500 · 24500. · .5 · 1.45E+06
     var n = parseFloat(s);
     if (!isFinite(n)) return null;
     return neg ? -n : n;
+  }
+  /** true when a cell holds something that is neither blank nor a readable amount ("24500 USD", "24,500*"). */
+  function isUnreadableAmount(v) {
+    if (v == null) return false;
+    if (typeof v === 'number') return !isFinite(v);
+    var s = String(v).trim();
+    if (!s || /^(n\/?a|na|none|nil|-|—|–|\.)$/i.test(s)) return false;
+    return parseAmount(v) == null;
   }
   function toCents(v) {
     var n = parseAmount(v);
@@ -179,13 +187,15 @@
   /* ────────────────────────── sensitive-column detection ────────────────────────── */
   function isSsnHeader(header) {
     var h = normHeader(header);
-    return /ssn|socialsecurity/.test(h) || h === 'socsec' || h === 'ssnumber' || h === 'sscard';
+    return /ssn|socialsecurity/.test(h) || /^socialsec|^socsec/.test(h) || /^ss(no|num|number|card)?$/.test(h) ||
+      /^(tin|itin|taxid|taxidnumber|taxpayerid|nationalid)$/.test(h);   // "SS #", "Social Sec. No.", "Tax ID"
   }
   function isNameHeader(header) {
     var n = normHeader(header);
     if (isSsnHeader(header)) return false;
     if (['name', 'employeename', 'fullname', 'firstname', 'lastname', 'employeefullname', 'employeenamefirst', 'legalname', 'firstnamelegal', 'lastnamelegal', 'namefirst', 'namelast', 'eno', 'name', 'employee', 'first', 'last'].indexOf(n) >= 0) return true;
-    if (/name$/.test(n) && !SENSITIVE_BLOCK_WORDS.some(function (w) { return n.indexOf(w) >= 0; })) return true;
+    // "name" anywhere in the header ("Name (Last, First)", "Full Name (Legal)", "First Name/MI"), not only at the end
+    if (/name/.test(n) && !SENSITIVE_BLOCK_WORDS.some(function (w) { return n.indexOf(w) >= 0; })) return true;
     return false;
   }
 
@@ -200,10 +210,18 @@
     return 0;
   }
 
-  function isTotalRow(row) {
+  function isTotalRow(row, idCol) {
+    var re = /^(grand\s*)?totals?$|^sub\s*totals?$|^합계$|^총계$|^total\b/;
     for (var i = 0; i < Math.min(row.length, 3); i++) {
       var s = String(row[i] == null ? '' : row[i]).trim().toLowerCase();
-      if (/^(grand\s*)?totals?$|^sub\s*totals?$|^합계$|^총계$|^total\b/.test(s)) return true;
+      if (!re.test(s)) continue;
+      // "Total Rewards Manager" in a job-title column is an employee, not a total line: when the ID column is known
+      // and this row carries its own ID there, keep the row
+      if (idCol != null && idCol >= 0 && idCol !== i) {
+        var idv = String(row[idCol] == null ? '' : row[idCol]).trim().toLowerCase();
+        if (idv !== '' && !re.test(idv)) return false;
+      }
+      return true;
     }
     return false;
   }
@@ -280,13 +298,14 @@
     var headersRaw = (rawRows[hIdx] || []).map(function (h) { return String(h == null ? '' : h).trim(); });
     var dataRows = [];
     var skippedTotals = 0, skippedBlank = 0, skippedRepeat = 0, ragged = 0;
+    var idColRaw = autoMap(headersRaw, { planYear: opts.planYear || 2026 }).mapping.id;
 
     for (var i = hIdx + 1; i < rawRows.length; i++) {
       var r = rawRows[i] || [];
       var nonEmpty = 0;
       for (var j = 0; j < r.length; j++) if (String(r[j] == null ? '' : r[j]).trim() !== '') nonEmpty++;
       if (nonEmpty === 0) { skippedBlank++; continue; }
-      if (isTotalRow(r)) { skippedTotals++; continue; }
+      if (isTotalRow(r, idColRaw)) { skippedTotals++; continue; }
       // repeated header line in concatenated exports
       var sameHeader = 0;
       for (var k = 0; k < Math.min(headersRaw.length, r.length); k++) {
@@ -304,6 +323,24 @@
     var auto = autoMap(headersRaw, { planYear: opts.planYear || 2026 });
     var mapping = opts.mapping ? Object.assign({}, auto.mapping, opts.mapping) : auto.mapping;
     var sensitive = auto.sensitive;
+
+    // content check: a column whose cells look like 123-45-6789 (or ***-**-6789) is an SSN column whatever its header says,
+    // including a column that was auto-mapped to a data field such as Employee ID
+    var ssnShape = /^(\d{3}|[*xX#•]{3})[- ](\d{2}|[*xX#•]{2})[- ]\d{4}$/;
+    for (var sc = 0; sc < headersRaw.length; sc++) {
+      if (sensitive.some(function (s) { return s.index === sc; })) continue;
+      var seen = 0, hits = 0;
+      for (var sr = 0; sr < dataRows.length && sr < 200; sr++) {
+        var cv = String(dataRows[sr][sc] == null ? '' : dataRows[sr][sc]).trim();
+        if (cv === '') continue;
+        seen++; if (ssnShape.test(cv)) hits++;
+      }
+      if (seen > 0 && hits / seen >= 0.6) {
+        sensitive.push({ index: sc, header: headersRaw[sc] || ('Column ' + (sc + 1)), kind: 'ssn' });
+        Object.keys(mapping).forEach(function (f) { if (mapping[f] === sc) delete mapping[f]; });
+        notes.push('column "' + (headersRaw[sc] || ('Column ' + (sc + 1))) + '" holds SSN-shaped values and was discarded');
+      }
+    }
 
     // DOB column: use for age then drop
     var dobCol = -1;
@@ -372,9 +409,10 @@
     var rows = table.rows || [];
     for (var i = 0; i < rows.length; i++) {
       var r = rows[i];
+      var bad = [];
       function txt(c) { return c >= 0 ? cellToText(r[c]) : ''; }
-      function cents(c, dflt) { if (c < 0) return dflt; var v = toCents(r[c]); return v == null ? dflt : v; }
-      function optCents(c) { if (c < 0) return null; return toCents(r[c]); }
+      function cents(c, dflt) { if (c < 0) return dflt; if (isUnreadableAmount(r[c])) bad.push(table.headers[c]); var v = toCents(r[c]); return v == null ? dflt : v; }
+      function optCents(c) { if (c < 0) return null; if (isUnreadableAmount(r[c])) bad.push(table.headers[c]); return toCents(r[c]); }
       function intv(c) { if (c < 0) return null; var n = parseAmount(r[c]); return n == null ? null : Math.round(n); }
 
       var id = txt(cId) || ('Row ' + (i + 2));
@@ -405,6 +443,7 @@
         balanceCents: optCents(cBal),
         negatives: false
       };
+      emp.unreadable = bad; // headers of amount cells that were not blank yet could not be read as a number
       if (emp.compCents < 0 || emp.preTaxCents < 0 || emp.rothCents < 0 || emp.catchUpCents < 0 || emp.matchCents < 0 || emp.nonelectiveCents < 0 || emp.afterTaxCents < 0) emp.negatives = true;
       employees.push(emp);
     }

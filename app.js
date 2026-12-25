@@ -54,12 +54,13 @@
     ['autoCatchUp', 'autoCatchUp', 'bool'], ['eaca', 'eaca', 'bool'], ['qnecInAdp', 'qnecInAdp', 'bool'], ['thSafeHarbor', 'topHeavySafeHarbor', 'bool']
   ];
 
-  function syncFormFromPlan() {
+  function syncFormFromPlan(skipEl) {
     PLAN_FIELDS.forEach(function (f) {
       var el = $(f[0]); if (!el) return;
       var v = state.plan[f[1]];
       if (f[2] === 'bool') el.checked = !!v;
-      else el.value = v == null ? '' : v;
+      // never rewrite the field being typed in: re-assigning .value drops a trailing "." and moves the caret ("4.47" became "474")
+      else if (el !== skipEl) el.value = v == null ? '' : v;
     });
     var prior = state.plan.nhceMethod === 'prior';
     $('priorNhceAdp').disabled = !prior;
@@ -72,7 +73,7 @@
       ' · SS wage base $' + num(lim.ssWageBase) + '.';
   }
 
-  function readPlanFromForm() {
+  function readPlanFromForm(ev) {
     var prevYear = Number(state.plan.year);
     PLAN_FIELDS.forEach(function (f) {
       var el = $(f[0]); if (!el) return;
@@ -83,14 +84,17 @@
     });
     if (!NDT.LIMITS[state.plan.year]) state.plan.year = 2026;
     state.plan.year = Number(state.plan.year);
-    syncFormFromPlan();
+    // while a text / number field is being edited ('input'), leave its raw text alone; it is normalised on 'change' (blur)
+    syncFormFromPlan(ev && ev.type === 'input' ? ev.target : null);
     if (state.plan.year !== prevYear) rebuildEmployees();
     run();
   }
 
   /* ───────────── tabs ───────────── */
   var TABS = ['census', 'plan', 'results', 'refunds', 'fixes', 'reports'];
+  var currentTab = 'census';
   function setTab(name, focus) {
+    currentTab = name;
     TABS.forEach(function (t) {
       var btn = $('tab-' + t), panel = $('panel-' + t);
       var on = t === name;
@@ -172,6 +176,14 @@
     });
   }
 
+  function handleFiles(list) {
+    if (!list || !list.length) return;
+    if (list.length > 1) {
+      alertMsg(list.length + ' files were selected — nothing was loaded and the census on screen is unchanged. Load one census file at a time (combine the files into one sheet first).');
+      return;
+    }
+    handleFile(list[0]);
+  }
   function handleFile(file) {
     if (!file) return;
     var reader = new FileReader();
@@ -179,8 +191,16 @@
       try {
         var tables = CENSUS.tablesFromBuffer(reader.result, file.name, { planYear: Number(state.plan.year) });
         if (!tables.length) { alertMsg('No data rows were found in ' + file.name + '.'); return; }
-        var merged = CENSUS.mergeTables(tables);
-        loadTable(merged, file.name);
+        // a workbook is not one census: load the sheet that maps the most census fields and say what was left out,
+        // instead of silently appending every other sheet (summaries, prior years) as extra employees
+        var picked = tables[0];
+        if (tables.length > 1) {
+          var score = function (t) { return Object.keys(t.mapping || {}).length * 1000000 + t.rows.length; };
+          tables.forEach(function (t) { if (score(t) > score(picked)) picked = t; });
+          var left = tables.filter(function (t) { return t !== picked; }).map(function (t) { return '"' + (t.sheetName || 'unnamed') + '" (' + t.rows.length + ' rows)'; });
+          picked.notes = (picked.notes || []).concat(['sheet "' + (picked.sheetName || 'unnamed') + '" was loaded; NOT loaded: ' + left.join(', ') + ' — put the whole census on one sheet']);
+        }
+        loadTable(picked, file.name);
         setTab('census');
       } catch (err) {
         alertMsg('Could not read ' + file.name + ': ' + err.message);
@@ -220,7 +240,7 @@
   function renderEmpty() {
     clear($('summaryTiles')); clear($('adpBody')); clear($('acpBody')); clear($('thBody')); clear($('covBody')); clear($('limitsBody'));
     clear($('refundHead')); clear($('adpLvWrap')); clear($('acpLvWrap')); clear($('recharWrap')); clear($('deadlineWrap'));
-    clear($('fixBody')); clear($('fixBottomUp')); clear($('fixUniform')); clear($('censusTable')); clear($('warnBox'));
+    clear($('fixBody')); clear($('fixBottomUp')); clear($('fixUniform')); clear($('censusTable')); clear($('warnBox')); clear($('warnBoxResults'));
     clear($('noticeSelect')); clear($('noticePreview')); clear($('reportSummary'));
     $('countsLine').textContent = '';
     var sb = $('stickyBar'); sb.hidden = true;
@@ -240,9 +260,12 @@
   /* ── warnings ── */
   function renderWarnings(r) {
     var box = $('warnBox'); clear(box);
+    var box2 = $('warnBoxResults'); clear(box2); // errors + warnings repeated on the Results tab; info lines stay on the Census tab
     (r.warnings || []).forEach(function (w) {
       var cls = w.level === 'error' ? 'warn err' : w.level === 'warn' ? 'warn warnlvl' : 'warn info';
-      box.appendChild(h('div', { class: cls, text: (w.level === 'error' ? '✕ ' : w.level === 'warn' ? '! ' : 'i ') + w.message }));
+      var txt = (w.level === 'error' ? '✕ ' : w.level === 'warn' ? '! ' : 'i ') + w.message;
+      if (box) box.appendChild(h('div', { class: cls, text: txt }));
+      if (box2 && w.level !== 'info') box2.appendChild(h('div', { class: cls, text: txt }));
     });
   }
 
@@ -288,16 +311,19 @@
   }
   function pill(kind, text) { return h('span', { class: 'pill ' + kind, text: text }); }
 
+  function cmpText(t) {
+    if (t.deemedPass) return 'deemed to pass — no eligible NHCEs';
+    return t.pass ? 'HCE ' + pct(t.hceAdpBp) + ' ≤ limit ' + pct(t.limitBp) : 'HCE ' + pct(t.hceAdpBp) + ' > limit ' + pct(t.limitBp);
+  }
+
   function renderResults(r) {
     var adp = r.adp, acp = r.acp, th = r.topHeavy, cov = r.coverage;
 
     // tiles
     var tiles = $('summaryTiles'); clear(tiles);
-    tiles.appendChild(tile(adp.pass ? 'pass' : 'fail', 'ADP test', adp.pass ? 'PASS' : 'FAIL',
-      adp.pass ? 'HCE ' + pct(adp.hceAdpBp) + ' ≤ limit ' + pct(adp.limitBp) : 'HCE ' + pct(adp.hceAdpBp) + ' > limit ' + pct(adp.limitBp)));
+    tiles.appendChild(tile(adp.pass ? 'pass' : 'fail', 'ADP test', adp.pass ? 'PASS' : 'FAIL', cmpText(adp)));
     if (!acp.applicable) tiles.appendChild(tile('na', 'ACP test', 'N/A', 'no match or after-tax'));
-    else tiles.appendChild(tile(acp.pass ? 'pass' : 'fail', 'ACP test', acp.pass ? 'PASS' : 'FAIL',
-      acp.pass ? 'HCE ' + pct(acp.hceAdpBp) + ' ≤ limit ' + pct(acp.limitBp) : 'HCE ' + pct(acp.hceAdpBp) + ' > limit ' + pct(acp.limitBp)));
+    else tiles.appendChild(tile(acp.pass ? 'pass' : 'fail', 'ACP test', acp.pass ? 'PASS' : 'FAIL', cmpText(acp)));
     if (th.exempt) tiles.appendChild(tile('na', 'Top-heavy', 'Exempt', 'safe harbor §416(g)(4)(H)'));
     else tiles.appendChild(tile(th.isTopHeavy ? 'fail' : 'pass', 'Top-heavy', th.isTopHeavy ? 'TOP-HEAVY' : 'Not top-heavy',
       'key share ' + th.ratioPct.toFixed(2) + '% of ' + (th.basis === 'balance' ? 'balances' : 'contributions')));
@@ -311,8 +337,9 @@
       h('div', null, h('div', { class: 'k', text: 'NHCE ADP — ' + adp.nhceCount + ' NHCEs' + (r.plan.nhceMethod === 'prior' ? ' (prior-year input)' : '') }), h('div', { class: 'v', text: pct(adp.nhceAdpBp) })),
       h('div', null, h('div', { class: 'k', text: 'HCE limit (three-band statutory)' }), h('div', { class: 'v', text: pct(adp.limitBp) })),
       h('div', null, h('div', { class: 'k', text: 'HCE ADP — ' + adp.hceCount + ' HCEs' }), h('div', { class: 'v', text: pct(adp.hceAdpBp) })),
-      h('div', null, h('div', { class: 'k', text: adp.pass ? 'Headroom' : 'Excess contributions (Step 1 total)' }), h('div', { class: 'v', text: adp.pass ? pct(adp.headroomBp) : money(adp.excess.totalExcess) })));
+      h('div', null, h('div', { class: 'k', text: adp.pass ? 'Headroom' : 'Excess contributions (Step 1 total)' }), h('div', { class: 'v', text: adp.pass ? (adp.deemedPass ? '—' : pct(adp.headroomBp)) : money(adp.excess.totalExcess) })));
     adpCard.appendChild(kv);
+    if (adp.deemedPass) adpCard.appendChild(h('p', { class: 'note', text: 'No eligible NHCEs in the test population: the ADP test is deemed satisfied (§1.401(k)-2(a)(1)(ii)); the limit shown does not apply.' }));
     var band = adp.nhceAdpBp <= 200 ? '2% or less → limit = 2 × NHCE = ' + pct(adp.limitBp)
       : adp.nhceAdpBp <= 800 ? 'more than 2% and up to 8% → limit = NHCE + 2.00%p = ' + pct(adp.limitBp)
       : 'more than 8% → limit = 125% of NHCE = ' + pct(adp.limitBp);
@@ -332,7 +359,8 @@
         h('div', null, h('div', { class: 'k', text: 'NHCE ACP — ' + acp.nhceCount + ' NHCEs' + (r.plan.nhceMethod === 'prior' ? ' (prior-year input)' : '') }), h('div', { class: 'v', text: pct(acp.nhceAdpBp) })),
         h('div', null, h('div', { class: 'k', text: 'HCE limit (three-band statutory)' }), h('div', { class: 'v', text: pct(acp.limitBp) })),
         h('div', null, h('div', { class: 'k', text: 'HCE ACP — ' + acp.hceCount + ' HCEs' }), h('div', { class: 'v', text: pct(acp.hceAdpBp) })),
-        h('div', null, h('div', { class: 'k', text: acp.pass ? 'Headroom' : 'Excess aggregate contributions' }), h('div', { class: 'v', text: acp.pass ? pct(acp.headroomBp) : money(acp.excess.totalExcess) }))));
+        h('div', null, h('div', { class: 'k', text: acp.pass ? 'Headroom' : 'Excess aggregate contributions' }), h('div', { class: 'v', text: acp.pass ? (acp.deemedPass ? '—' : pct(acp.headroomBp)) : money(acp.excess.totalExcess) }))));
+      if (acp.deemedPass) acpCard.appendChild(h('p', { class: 'note', text: 'No eligible NHCEs in the test population: the ACP test is deemed satisfied (§1.401(m)-2(a)(1)(ii)); the limit shown does not apply.' }));
       acpCard.appendChild(h('p', { class: 'note', text: 'ACR = (employer match + after-tax employee contributions) ÷ testing compensation, rounded to 0.01%p. Excess aggregate contributions cannot be recharacterized as catch-up.' }));
     }
     acpBody.appendChild(acpCard);
@@ -547,10 +575,15 @@
   function renderFixes(r) {
     var f = r.fixes, adp = r.adp;
     var body = $('fixBody'); clear(body);
-    if (adp.pass) {
+    var acpFail = r.acp.applicable && !r.acp.pass;
+    if (adp.pass && !acpFail) {
       body.appendChild(h('div', { class: 'rescard' }, h('h3', null, 'ADP test passes ', pill('pass', 'NO FIX NEEDED')),
         h('p', { class: 'note', text: 'No excess contributions to correct. The safe harbor costs below still show what switching designs would cost on this census.' })));
+    } else if (adp.pass) {
+      body.appendChild(h('div', { class: 'rescard' }, h('h3', null, 'ADP test passes — ACP test fails ', pill('fail', 'ACP CORRECTION REQUIRED')),
+        h('p', { class: 'note', text: 'Excess aggregate contributions of ' + money(r.acp.excess.totalExcess) + ' must still be corrected by the deadline (see Refunds & deadlines). The QNEC rows below model the ADP test only; a contribution fix for the ACP test is not modelled here.' })));
     }
+    var qnecOff = adp.pass ? 'Not needed — ADP test passes' : (r.plan.nhceMethod === 'prior' ? 'Not available under prior-year testing' : 'Not enough at the 5% cap');
     var rows = [];
     rows.push(h('tr', { class: 'hl' }, [
       h('td', null, h('span', { class: 'strong', text: 'Refund (distribute excess)' }), h('span', { class: 'sub', text: 'Current method — no employer cost' })),
@@ -559,13 +592,13 @@
       h('td', { text: 'HCEs bear the refund — ADP ' + money(f.refund.adpCents) + ' + ACP ' + money(f.refund.acpCents) + '; related match forfeited if the plan provides' })
     ]));
     rows.push(h('tr', { class: f.cheapestContributionFix === 'bottomUpQnec' ? 'hl' : '' }, [
-      h('td', null, h('span', { class: 'strong', text: 'Bottom-up (targeted) QNEC' }), h('span', { class: 'sub', text: f.bottomUpQnec.feasible ? 'Up to 5% of pay to the lowest-paid NHCEs first' : 'Not enough at the 5% cap' })),
+      h('td', null, h('span', { class: 'strong', text: 'Bottom-up (targeted) QNEC' }), h('span', { class: 'sub', text: f.bottomUpQnec.feasible ? 'Up to 5% of pay to the lowest-paid NHCEs first' : qnecOff })),
       h('td', { class: 'num', text: f.bottomUpQnec.feasible ? money(f.bottomUpQnec.costCents) : '—' }),
       h('td', { class: 'num', text: f.bottomUpQnec.feasible ? String(f.bottomUpQnec.allocations.length) + ' NHCEs' : '—' }),
       h('td', { text: f.bottomUpQnec.feasible ? (f.cheapestContributionFix === 'bottomUpQnec' ? 'Lowest-cost contribution fix · keeps HCE deferrals intact' : 'Employer contribution to NHCEs') : (f.bottomUpQnec.note || '') })
     ]));
     rows.push(h('tr', { class: f.cheapestContributionFix === 'uniformQnec' ? 'hl' : '' }, [
-      h('td', null, h('span', { class: 'strong', text: 'Uniform QNEC' }), h('span', { class: 'sub', text: f.uniformQnec.feasible ? pct(f.uniformQnec.qnecBp) + ' of pay for every eligible NHCE' : 'Not enough at the 5% cap' })),
+      h('td', null, h('span', { class: 'strong', text: 'Uniform QNEC' }), h('span', { class: 'sub', text: f.uniformQnec.feasible ? pct(f.uniformQnec.qnecBp) + ' of pay for every eligible NHCE' : qnecOff })),
       h('td', { class: 'num', text: f.uniformQnec.feasible ? money(f.uniformQnec.costCents) : '—' }),
       h('td', { class: 'num', text: f.uniformQnec.feasible ? String(f.uniformQnec.allocations.length) + ' NHCEs' : '—' }),
       h('td', { text: f.uniformQnec.feasible ? 'Same % to every eligible NHCE — raises NHCE ADP by ' + pct(f.uniformQnec.qnecBp) : (f.uniformQnec.note || '') })
@@ -589,6 +622,8 @@
     if (f.cheapestContributionFix) {
       var names = { bottomUpQnec: 'Bottom-up QNEC', uniformQnec: 'Uniform QNEC', shNonelective3: '3% safe harbor nonelective', shBasicMatch: 'Safe harbor basic match' };
       body.appendChild(h('p', { class: 'note', text: 'Lowest-cost contribution fix on this census: ' + (names[f.cheapestContributionFix] || f.cheapestContributionFix) + '. Required NHCE ADP to pass with the current HCE average: ' + pct(f.targetNhceBp) + '.' }));
+    } else if (!adp.pass && f.targetNhceBp != null) {
+      body.appendChild(h('p', { class: 'note', text: 'No QNEC option cures this year’s failure on this census. NHCE ADP needed for the current HCE average to pass: ' + pct(f.targetNhceBp) + '. The safe harbor rows are next-year designs, not a correction for this plan year.' }));
     }
 
     var bu = $('fixBottomUp'); clear(bu);
@@ -663,7 +698,9 @@
   /* ── CSV / downloads ── */
   function csvCell(v) {
     var s = v == null ? '' : String(v);
-    if (/[",\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    // text cells come from the census (Employee ID): stop a spreadsheet from running them as formulas; plain numbers are untouched
+    if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = "'" + s;
+    if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
     return s;
   }
   function download(name, text, type) {
@@ -712,13 +749,13 @@
       ['Form 5330 due date (15th month end after plan year end)', dl.form5330Due],
       ['', ''],
       ['Participant-level detail', ''],
-      ['Employee ID', 'ADP cash distribution,ACP cash distribution,Catch-up recharacterized'],
+      ['Employee ID', 'ADP cash distribution', 'ACP cash distribution', 'Catch-up recharacterized'],
     ];
     if (!r.adp.pass) r.adpRefundsFinal.forEach(function (x) {
       var rc = r.recharacterization.rows.filter(function (y) { return y.id === x.id; })[0];
       var acp = 0;
       if (r.acp.applicable && !r.acp.pass) { var a = r.acp.excess.refunds.filter(function (y) { return y.id === x.id; })[0]; acp = a ? a.cents : 0; }
-      if (x.cents + acp + (rc ? rc.recharacterizedCents : 0) > 0) rows.push([x.id, centToPlain(x.cents) + ',' + centToPlain(acp) + ',' + centToPlain(rc ? rc.recharacterizedCents : 0)]);
+      if (x.cents + acp + (rc ? rc.recharacterizedCents : 0) > 0) rows.push([x.id, centToPlain(x.cents), centToPlain(acp), centToPlain(rc ? rc.recharacterizedCents : 0)]);
     });
     return rows.map(function (row) { return row.map(csvCell).join(','); }).join('\n') + '\n';
   }
@@ -747,7 +784,7 @@
     bar.hidden = false;
     bar.className = 'stickybar ' + (!r.adp.pass ? 'fail' : (r.acp.applicable && !r.acp.pass ? 'fail' : 'pass'));
     $('stickyTitle').textContent = 'ADP ' + (r.adp.pass ? 'PASS' : 'FAIL') + (r.acp.applicable ? ' · ACP ' + (r.acp.pass ? 'PASS' : 'FAIL') : '');
-    $('stickyValue').textContent = r.adp.pass ? ('HCE ' + pct(r.adp.hceAdpBp) + ' ≤ ' + pct(r.adp.limitBp)) : ('Excess ' + money(r.adp.excess.totalExcess));
+    $('stickyValue').textContent = r.adp.pass ? (r.adp.deemedPass ? 'Deemed pass — no NHCEs' : 'HCE ' + pct(r.adp.hceAdpBp) + ' ≤ ' + pct(r.adp.limitBp)) : ('Excess ' + money(r.adp.excess.totalExcess));
     $('stickySub').textContent = (r.topHeavy.exempt ? 'Top-heavy exempt' : (r.topHeavy.isTopHeavy ? 'Top-heavy ' + r.topHeavy.ratioPct.toFixed(2) + '%' : 'Not top-heavy')) + ' · coverage ' + r.coverage.ratioPct.toFixed(2) + '%';
   }
 
@@ -759,7 +796,10 @@
       var el = $('workbench'); if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
     $('btnChoose').addEventListener('click', function () { $('fileInput').click(); });
-    $('fileInput').addEventListener('change', function (e) { if (e.target.files && e.target.files[0]) handleFile(e.target.files[0]); });
+    $('fileInput').addEventListener('change', function (e) {
+      handleFiles(e.target.files);
+      e.target.value = ''; // otherwise choosing the same (corrected) file again fires no 'change' and the old results stay on screen
+    });
     $('btnPasteToggle').addEventListener('click', function () {
       var w = $('pasteWrap'); var open = w.classList.toggle('hidden');
       this.setAttribute('aria-expanded', w.classList.contains('hidden') ? 'false' : 'true');
@@ -779,7 +819,7 @@
     dz.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('fileInput').click(); } });
     ['dragenter', 'dragover'].forEach(function (ev) { dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.add('over'); }); });
     ['dragleave', 'drop'].forEach(function (ev) { dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.remove('over'); }); });
-    dz.addEventListener('drop', function (e) { if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); });
+    dz.addEventListener('drop', function (e) { if (e.dataTransfer && e.dataTransfer.files) handleFiles(e.dataTransfer.files); });
 
     PLAN_FIELDS.forEach(function (f) {
       var el = $(f[0]); if (!el) return;
@@ -809,13 +849,16 @@
       D.body.classList.add('printing-notice');
       $('panel-reports').hidden = false;
       window.print();
-      setTimeout(function () { D.body.classList.remove('printing-notice'); }, 400);
     });
 
-    // print: make results + refunds visible regardless of active tab
-    D.body.addEventListener('beforeprint', function () {
+    // print: make results + refunds visible regardless of active tab (also for Ctrl/Cmd+P), then put the tabs back
+    window.addEventListener('beforeprint', function () {
       if (D.body.classList.contains('printing-notice')) return;
       ['results', 'refunds'].forEach(function (t) { $('panel-' + t).hidden = false; });
+    });
+    window.addEventListener('afterprint', function () {
+      D.body.classList.remove('printing-notice');
+      setTab(currentTab);
     });
   }
 

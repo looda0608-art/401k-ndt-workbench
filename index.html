@@ -183,7 +183,7 @@ max-width:1080px;margin:0 auto;padding:0 18px;box-sizing:border-box;font-family:
     </div>
 
     <div id="dropZone" class="dropzone" tabindex="0" role="button" aria-label="Drop a census CSV or XLSX file here">
-      <strong>Drop a census CSV or XLSX here</strong> <span class="dim">— or use the buttons above. Multiple files are merged (column names must match). Recognizes pay-system exports with dollar signs, quoted commas, blank cells, Total rows, a BOM and extra sensitive columns.</span>
+      <strong>Drop a census CSV or XLSX here</strong> <span class="dim">— or use the buttons above. Load one census file at a time. Recognizes pay-system exports with dollar signs, quoted commas, blank cells, Total rows, a BOM and extra sensitive columns.</span>
     </div>
 
     <div id="pasteWrap" class="hidden">
@@ -276,6 +276,7 @@ max-width:1080px;margin:0 auto;padding:0 18px;box-sizing:border-box;font-family:
     <div class="card-head">
       <h2>3 · Nondiscrimination test results</h2><span class="small dim" id="countsLine"></span>
     </div>
+    <div id="warnBoxResults" class="warnbox"></div>
     <div id="summaryTiles" class="tiles"></div>
     <div id="adpBody"></div>
     <div id="acpBody"></div>
@@ -343,7 +344,7 @@ max-width:1080px;margin:0 auto;padding:0 18px;box-sizing:border-box;font-family:
           <tr><td>Age 60–63 catch-up</td><td class="num">$11,250</td><td class="num">$11,250</td><td>SECURE 2.0 §109</td></tr>
           <tr><td>Annual additions (§415(c))</td><td class="num">$72,000</td><td class="num">$70,000</td><td>§415(c)(1)(A)</td></tr>
           <tr><td>Testing compensation cap</td><td class="num">$360,000</td><td class="num">$350,000</td><td>§401(a)(17)</td></tr>
-          <tr><td>HCE compensation threshold (prior-year pay)</td><td class="num">$160,000</td><td class="num">$160,000</td><td>§414(q)(1)(B)</td></tr>
+          <tr><td>HCE compensation threshold (prior-year pay)</td><td class="num">$160,000</td><td class="num">$155,000</td><td>§414(q)(1)(B)</td></tr>
           <tr><td>Key-employee officer threshold</td><td class="num">$235,000</td><td class="num">$230,000</td><td>§416(i)(1)(A)(i)</td></tr>
           <tr><td>Key-employee 1% owner threshold</td><td class="num">$150,000</td><td class="num">$150,000</td><td>§416(i)(1)(A)(ii)</td></tr>
           <tr><td>Roth catch-up wage threshold (prior-year FICA)</td><td class="num">$150,000</td><td class="num">$145,000</td><td>SECURE 2.0 §603</td></tr>
@@ -351,7 +352,7 @@ max-width:1080px;margin:0 auto;padding:0 18px;box-sizing:border-box;font-family:
         </tbody>
       </table>
     </div>
-    <p class="hint">Sources: IRS Notice 2025-67 (2026), IRS Notice 2024-80 (2025), 26 CFR §1.401(k)-2, §1.401(m)-2, IRS Form 5330 instructions (12/2025). 2027 limits are published in the fall and are added when the notice is out.</p>
+    <p class="hint">Sources: IRS Notice 2025-67 (2026), IRS Notice 2024-80 (2025), 26 CFR §1.401(k)-2, §1.401(m)-2, IRS Form 5330 instructions (12/2025). The 2027 limits (IRS Notice 2026-66, Nov. 12, 2026) are published but are not yet built into this version.</p>
   </section>
 
   <!-- ═══════════════ GUIDE ═══════════════ -->
@@ -501,10 +502,10 @@ max-width:1080px;margin:0 auto;padding:0 18px;box-sizing:border-box;font-family:
 </div>
 
 <script src="vendor/xlsx.full.min.js?v=20261218a"></script>
-<script src="census-parser.js?v=20261218a"></script>
-<script src="engine.js?v=20261218a"></script>
+<script src="census-parser.js?v=20261224a"></script>
+<script src="engine.js?v=20261224a"></script>
 <script src="sample-data.js?v=20261218a"></script>
-<script src="app.js?v=20261218b"></script>
+<script src="app.js?v=20261224a"></script>
 <!-- looda:cfg -->
 <script>window.LOODA_PAGE={"key":"401k-ndt-workbench","name":"미국 401(k) NDT 워크벤치","name_en":"401(k) Nondiscrimination Testing Workbench","group":"미국 혜택·급여"};</script>
 <script src="/assets/looda-ux.js?v=20261218d" defer></script>
