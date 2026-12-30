@@ -16,10 +16,15 @@ Everything runs in the browser tab. SSN and employee-name columns are dropped at
 - `vendor/xlsx.full.min.js` — SheetJS 0.20.3 (vendored locally for XLSX import; no CDN call)
 - `style.css`, `og.png`, `robots.txt`, `sitemap.xml`, `404.html`
 
+## Policy notes
+- **Top-paid group (§414(q)(3)):** the top 20% is taken for the look-back year and ranked on compensation paid during that year (§414(q)(1)(B)(ii), Treas. Reg. §1.414(q)-1T Q&A-9), falling back to current-year pay only where no prior-year figure exists.
+- **Eligible = N override:** an HCE who fails only the age / service settings stays in the ADP/ACP test (§410(b)(4)(B)); an explicit `Eligible = N` on the census wins — the person is left out of the test and flagged `HCE_EXCLUDED_BY_OVERRIDE`.
+- **125% limit:** the 125% band limit is `floor(1.25 × NHCE)` (literal “not more than 1.25 × NHCE” reading). Where 1.25 × NHCE lands exactly on half of 0.01%p (e.g. 8.02% → 10.025%) the tool flags `LIMIT_125_BOUNDARY` — the regulation examples (§1.401(k)-2(a)(7)) round the product to the nearest 0.01%p.
+
 ## Tests (from `work/401k-ndt-workbench/`)
 ```
-python3 run_tests_quickjs.py       # 421 engine + parser assertions (QuickJS)
-python3 tests/crosscheck.py        # independent Fraction-based Python recomputation, 35,378 comparisons, 0 mismatches
-python3 tests/verify_browser.py    # Playwright desktop 1280×800 + mobile 390×844, 186 checks
+python3 run_tests_quickjs.py       # 431 engine + parser assertions (QuickJS)
+python3 tests/crosscheck.py        # independent Fraction-based Python recomputation, 35,832 comparisons, 0 mismatches
+python3 tests/verify_browser.py    # Playwright desktop 1280×800 + mobile 390×844, 193 checks
 python3 tests/verify_live.py       # live check after deploy
 ```

@@ -268,7 +268,7 @@ max-width:1080px;margin:0 auto;padding:0 18px;box-sizing:border-box;font-family:
 
     <div class="checks">
       <label class="chk"><input id="capComp" type="checkbox" checked> Apply §401(a)(17) compensation cap ($360,000 for 2026)</label>
-      <label class="chk"><input id="topPaid" type="checkbox"> Top-paid group election (top 20% by pay)</label>
+      <label class="chk"><input id="topPaid" type="checkbox"> Top-paid group election (top 20% by look-back-year pay)</label>
       <label class="chk"><input id="catchUpAllowed" type="checkbox" checked> Plan permits §414(v) catch-up contributions</label>
       <label class="chk"><input id="autoCatchUp" type="checkbox" checked> Auto-designate deferrals over the §402(g) limit as catch-up (age 50+)</label>
       <label class="chk"><input id="eaca" type="checkbox"> Eligible automatic contribution arrangement (6/30 deadline)</label>
@@ -277,7 +277,7 @@ max-width:1080px;margin:0 auto;padding:0 18px;box-sizing:border-box;font-family:
     </div>
 
     <p class="hint" id="limitsInline"></p>
-    <p class="hint"><strong>What the engine assumes:</strong> a calendar-year plan; prior-year compensation for the HCE test (and as the proxy for the prior-year FICA wage tests) comes from a prior-year compensation column — otherwise current-year pay is used and flagged; the Ownership % column is the highest ownership held at any time in the current or prior year; compensation is testing compensation as reported on the census (capped at §401(a)(17) for the ratio tests, uncapped for the §415(c) 100%-of-pay limit); family attribution under §318 is one level (a related employee's ownership is added); the Account Balance column is the determination-date balance (12/31/2025 for a 2026 calendar plan year); top-paid group = prior-year pay over $160,000 and inside the top 20% by pay. Hours and age decide eligibility unless the census carries an Eligible (Y/N) column.</p>
+    <p class="hint"><strong>What the engine assumes:</strong> a calendar-year plan; prior-year compensation for the HCE test (and as the proxy for the prior-year FICA wage tests) comes from a prior-year compensation column — otherwise current-year pay is used and flagged; the Ownership % column is the highest ownership held at any time in the current or prior year; compensation is testing compensation as reported on the census (capped at §401(a)(17) for the ratio tests, uncapped for the §415(c) 100%-of-pay limit); family attribution under §318 is one level (a related employee's ownership is added); the Account Balance column is the determination-date balance (12/31/2025 for a 2026 calendar plan year); top-paid group = look-back-year (prior-year) pay over the applicable threshold and inside the top 20% ranked on look-back-year pay (§414(q)(1)(B)(ii), §1.414(q)-1T Q&A-9), falling back to current-year pay for the ranking where no prior-year figure exists. Hours and age decide eligibility unless the census carries an Eligible (Y/N) column: an HCE who fails only the age / service settings stays in the ADP/ACP test (§410(b)(4)(B)), and an explicit <strong>Eligible = N</strong> on the census is respected — that HCE is left out of the test and flagged as <code>HCE_EXCLUDED_BY_OVERRIDE</code>.</p>
   </section>
 
   <!-- ══════════════ 3 · TEST RESULTS ══════════════ -->
@@ -478,14 +478,16 @@ max-width:1080px;margin:0 auto;padding:0 18px;box-sizing:border-box;font-family:
   </section>
 
 <details class="basis">
-  <summary>Basis, scope and known limits — v1, 18 December 2026</summary>
+  <summary>Basis, scope and known limits — v1.2, 30 December 2026</summary>
   <ul>
     <li><strong>Basis date:</strong> 2026-12-18. Statutory limits: IRS Notice 2025-67 (2026) and Notice 2024-80 (2025). 2027 limits are not yet used.</li>
     <li><strong>Included:</strong> §414(q) HCE (5% owner, prior-year pay, top-paid group, one-level §318 attribution); §416(i) key employee (5% owner, 1% owner &gt; $150,000, officer &gt; $235,000, 50/10%/3-officer cap); eligibility (age, hours, excluded class, Eligible override); ADR/ACR rounded to the nearest 0.01%p; ADP and ACP three-band limits with current-year or prior-year NHCE method; Notice 97-2 two-step leveling; §414(v) catch-up recharacterization and the SECURE 2.0 §603 Roth catch-up flag; top-heavy 60% ratio and minimum contribution; §410(b) ratio percentage; §402(g) and §415(c) exceptions; calendar-year deadlines and the §4979 10% excise with the Form 5330 worksheet; refund / uniform QNEC / bottom-up QNEC / 3% safe harbor nonelective / basic-match cost estimates.</li>
     <li><strong>Not modelled:</strong> permitted disparity, the average benefit test, the §401(a)(4) general test and cross-testing, otherwise-excludable disaggregation (§410(b)(4)(B) — an HCE who has not met age/service stays in the ADP test here), controlled-group aggregation, full multi-level §318 attribution (children, grandchildren, parents, entities — a related-employee column is attributed one level), SECURE 2.0 long-term part-time eligibility (500 hours, 2 years), ownership held at any time in the current or prior year (the Ownership % column is taken as that maximum), allocated forfeitures in §415(c), earnings on refunds and related-match forfeiture netting, 1099-R, actual Form 5330 filing.</li>
     <li><strong>Determination-date data:</strong> the top-heavy ratio uses the Account Balance column as of the determination date (for a 2026 calendar plan year, 12/31/2025). Prior-year compensation is used as the proxy for the prior-year FICA wage tests (HCE $160,000 and the SECURE 2.0 §603 Roth catch-up $150,000) because the census carries no FICA-wage column.</li>
     <li><strong>Correction order:</strong> fix §402(g) excess deferrals first, then the ADP excess contributions (catch-up recharacterization before cash), then the ACP excess aggregate contributions; matching contributions attributable to refunded deferrals are forfeited or counted in ACP if the plan so provides (not netted here).</li>
-    <li><strong>Rounding:</strong> money in integer cents; ratios in 0.01 percentage points, round half up; Step-2 odd cents go to the lowest Employee IDs in the tied group.</li>
+    <li><strong>Rounding:</strong> money in integer cents; ratios in 0.01 percentage points, round half up; Step-2 odd cents go to the lowest Employee IDs in the tied group. The 125% band limit is held to the floor of 1.25 × NHCE (the literal “not more than 1.25 × NHCE” reading of §1.401(k)-2(a)(1)(i)(A)): when 1.25 × NHCE lands exactly on half of 0.01%p (e.g. 8.02% → 10.025%) the tool shows the lower limit and flags <code>LIMIT_125_BOUNDARY</code>, because the regulation examples (§1.401(k)-2(a)(7)) round the product to the nearest 0.01%p.</li>
+    <li><strong>Top-paid group election (§414(q)(3)):</strong> the 20% group is taken for the look-back year and ranked on compensation paid during that year (§414(q)(1)(B)(ii) “was in the top-paid group of employees for such preceding year”; Treas. Reg. §1.414(q)-1T Q&A-9), not on current-year pay. Employees who fail the plan’s age / service settings and excluded classifications are left out of the ranking pool; where a prior-year compensation figure is missing, current-year pay is used for the ranking and <code>NO_PRIOR_COMP</code> is shown.</li>
+    <li><strong>Eligible = N override:</strong> an HCE who is otherwise excludable only by age or service stays in the ADP/ACP test (§410(b)(4)(B)). If the census marks that person (or any HCE) Eligible = N, the override wins — the person is left out of the ADP/ACP averages and the top-heavy minimum, and the tool shows a <code>HCE_EXCLUDED_BY_OVERRIDE</code> warning so the exclusion is never silent.</li>
     <li><strong>Privacy:</strong> SSN and name columns are dropped at parse time; DOB is converted to age at 12/31 and the column discarded; no network request carries census data.</li>
   </ul>
 </details>
@@ -498,8 +500,9 @@ max-width:1080px;margin:0 auto;padding:0 18px;box-sizing:border-box;font-family:
 </footer>
 
 <details class="updatelog">
-  <summary>Update log — v1.1, 2026-12-18</summary>
+  <summary>Update log — v1.2, 2026-12-30</summary>
   <ul>
+    <li><strong>v1.2 · 2026-12-30</strong> — Audit follow-up: HCEs marked <em>Eligible = N</em> are flagged (<code>HCE_EXCLUDED_BY_OVERRIDE</code>); the 125% limit boundary is flagged (<code>LIMIT_125_BOUNDARY</code>) where 1.25 × NHCE lands on half of 0.01%p; basis notes for the top-paid group look-back-year ranking (§414(q)(1)(B)(ii), §1.414(q)-1T Q&amp;A-9) and the Eligible = N override policy. No change to any calculated number.</li>
     <li><strong>v1.1 · 2026-12-18</strong> — Tighter two-line hero summary and an above-the-fold <em>Load Sample Company CSV</em> call-to-action.</li>
     <li><strong>v1 · 2026-12-18</strong> — First release: census CSV/XLSX import with SSN/name/DOB discard and column mapping, HCE and key-employee screening, ADP/ACP tests with the 2026 and 2025 limits, Notice 97-2 two-step leveling to $0.01, catch-up recharacterization and the SECURE 2.0 Roth catch-up flag, top-heavy 60% test with 3% minimum, §410(b) ratio percentage, §402(g)/§415(c) exceptions, correction deadlines and §4979 excise, refund vs QNEC vs safe harbor comparison, printable report and CSVs.</li>
   </ul>
@@ -512,7 +515,7 @@ max-width:1080px;margin:0 auto;padding:0 18px;box-sizing:border-box;font-family:
 
 <script src="vendor/xlsx.full.min.js?v=20261218a"></script>
 <script src="census-parser.js?v=20261224a"></script>
-<script src="engine.js?v=20261224a"></script>
+<script src="engine.js?v=20261230b"></script>
 <script src="sample-data.js?v=20261218a"></script>
 <script src="app.js?v=20261230a"></script>
 <!-- looda:cfg -->

@@ -503,6 +503,20 @@
 
     /* ── validation warnings ── */
     var warnings = validate(plan, lim, ps, employees);
+    // §1.401(k)-2(a)(1)(i)(A) / §1.401(m)-2(a)(1)(i)(A): the 125% band limit is held to floor(1.25 × NHCE).
+    // When 1.25 × NHCE lands exactly on half of 0.01%p (e.g. 8.02% → 10.025%) the two readings differ by
+    // 1bp: the regulation examples show the product rounded to the nearest 0.01%p. Flag that boundary.
+    function isLimitBoundary(nhceBp) { return nhceBp > 800 && (nhceBp * 5) % 4 === 2; }
+    var boundary = [];
+    if (isLimitBoundary(adp.nhceAdpBp)) boundary.push({ name: 'ADP', bp: adp.nhceAdpBp });
+    if (acp.applicable && isLimitBoundary(acp.nhceAdpBp)) boundary.push({ name: 'ACP', bp: acp.nhceAdpBp });
+    if (boundary.length) {
+      var bMsg = boundary.map(function (b) {
+        var exact = b.bp * 5 / 4, down = Math.floor(exact);
+        return b.name + ': NHCE ' + (b.bp / 100).toFixed(2) + '% × 1.25 = ' + (exact / 100) + '%, so the limit is held to ' + (down / 100).toFixed(2) + '% (rounded to the nearest 0.01%p it would be ' + ((down + 1) / 100).toFixed(2) + '%)';
+      }).join('. ');
+      warnings.push({ level: 'warn', code: 'LIMIT_125_BOUNDARY', message: bMsg + '. This tool rounds the 125% limit down (the literal “not more than 1.25 × NHCE” reading); the regulation examples (§1.401(k)-2(a)(7)) show the product rounded to the nearest 0.01%p. If the HCE average falls between the two limits, confirm with your TPA.' });
+    }
     if (!adp.pass && adp.excess) {
       var step2 = {};
       for (i = 0; i < adp.excess.refunds.length; i++) step2[adp.excess.refunds[i].id] = adp.excess.refunds[i].cents;
@@ -825,6 +839,8 @@
     if (hoursOut.length) add('warn', 'HOURS_EXCLUDED', hoursOut.length + ' employee(s) are treated as not eligible only because this year’s hours are below the service requirement (' + idList(hoursOut) + '). Someone who entered the plan in an earlier year stays an eligible employee whatever this year’s hours — set Eligible = Y for them, or they are missing from the ADP/ACP averages and the top-heavy minimum.');
     var forced = ps.filter(function (p) { return p.hceForcedEligible; });
     if (forced.length) add('warn', 'HCE_FORCED_ELIGIBLE', forced.length + ' HCE(s) are counted in the tests although they do not meet the age / service settings (' + idList(forced) + '). If they have not entered the plan they are not eligible employees and their ratios pull the HCE average down — set Eligible = N for them.');
+    var hceOverrideN = ps.filter(function (p) { return p.hce && p.eligibleOverride === 'N'; });
+    if (hceOverrideN.length) add('warn', 'HCE_EXCLUDED_BY_OVERRIDE', hceOverrideN.length + ' HCE(s) are marked Eligible = N on the census (' + idList(hceOverrideN) + ') and are left out of the ADP/ACP test. An HCE who is otherwise excludable only by age or service stays in the test (§410(b)(4)(B)) unless the census overrides it — an explicit Eligible = N is respected. Check the census before filing.');
     if (plan.excludedClasses) {
       var terms = String(plan.excludedClasses).split(/[,;|]/).map(function (t) { return t.trim().toLowerCase(); }).filter(function (t) { return !!t; });
       var hit = {}, loose = [], cls;
