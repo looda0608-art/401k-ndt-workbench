@@ -42,8 +42,9 @@
   var state = {
     plan: Object.assign({}, NDT.DEFAULT_PLAN),
     table: null, mapping: {}, employees: [], result: null,
-    sourceName: '', loadedYear: null
+    sourceName: '', loadedYear: null, isSample: false
   };
+  var SAMPLE_SOURCE = 'Sample Company (25 employees)';
 
   /* ───────────── plan form ───────────── */
   var PLAN_FIELDS = [
@@ -131,6 +132,7 @@
     state.table = table;
     state.mapping = Object.assign({}, table.mapping);
     state.sourceName = sourceName || 'census';
+    state.isSample = state.sourceName === SAMPLE_SOURCE;
     state.loadedYear = Number(state.plan.year);
     rebuildEmployees();
     buildMappingUI();
@@ -222,7 +224,7 @@
     state.plan = Object.assign({}, NDT.DEFAULT_PLAN, { year: 2026, excludedClasses: 'Union' });
     syncFormFromPlan();
     state.loadedYear = 2026;
-    loadTable(table, 'Sample Company (25 employees)');
+    loadTable(table, SAMPLE_SOURCE);
     setTab('census');
   }
 
@@ -244,6 +246,8 @@
     clear($('noticeSelect')); clear($('noticePreview')); clear($('reportSummary'));
     $('countsLine').textContent = '';
     var sb = $('stickyBar'); sb.hidden = true;
+    var ks = $('keySummary'); if (ks) { clear(ks); ks.hidden = true; }
+    renderExampleBanner();
   }
 
   function renderAll() {
@@ -255,6 +259,55 @@
     renderFixes(r);
     renderReports(r);
     renderSticky(r);
+    renderExampleBanner();
+    renderKeySummary(r);
+  }
+
+  /* ── UI-only extras (2026-12-30): example-data banner and 3-card key results. No engine maths here. ── */
+  function renderExampleBanner() {
+    var b = $('exampleBanner'); if (!b) return;
+    b.hidden = !state.isSample;
+  }
+  function keySummaryData(r) {
+    var adp = r.adp, acp = r.acp, th = r.topHeavy, cov = r.coverage;
+    var fails = [];
+    if (!adp.pass) fails.push('ADP');
+    if (acp.applicable && !acp.pass) fails.push('ACP');
+    if (!th.exempt && th.isTopHeavy) fails.push('Top-heavy');
+    if (!cov.pass) fails.push('§410(b) coverage');
+    if (r.exc402g && r.exc402g.length) fails.push('§402(g) excess');
+    if (r.exc415 && r.exc415.length) fails.push('§415(c) excess');
+    var adpExcess = adp.pass ? 0 : adp.excess.totalExcess;
+    var acpExcess = (acp.applicable && !acp.pass) ? acp.excess.totalExcess : 0;
+    var rechar = r.recharacterization.totalCents;
+    var qnec = null, qnecName = '';
+    if (!adp.pass) {
+      var bu = r.fixes.bottomUpQnec, un = r.fixes.uniformQnec;
+      if (bu.feasible && (qnec == null || bu.costCents < qnec)) { qnec = bu.costCents; qnecName = 'Bottom-up QNEC · ' + bu.allocations.length + ' NHCEs'; }
+      if (un.feasible && (qnec == null || un.costCents < qnec)) { qnec = un.costCents; qnecName = 'Uniform QNEC · ' + un.allocations.length + ' NHCEs'; }
+    }
+    return { pass: fails.length === 0, fails: fails, cash: adpExcess - rechar + acpExcess, acpExcess: acpExcess, rechar: rechar,
+      qnec: qnec, qnecName: qnecName, adpPass: adp.pass };
+  }
+  function renderKeySummary(r) {
+    var box = $('keySummary'); if (!box) return;
+    clear(box);
+    var d = keySummaryData(r);
+    box.hidden = false;
+    var sub1 = d.pass ? 'ADP · ACP · top-heavy · §410(b) · §402(g)/§415(c) all clear' : 'Failing: ' + d.fails.join(' · ');
+    box.appendChild(h('div', { class: 'ks ' + (d.pass ? 'pass' : 'fail') },
+      h('div', { class: 'k', text: 'Test result' }), h('div', { class: 'v', text: d.pass ? 'PASS' : 'FAIL' }), h('div', { class: 's', text: sub1 })));
+    var sub2 = d.cash > 0
+      ? 'Cash distributions' + (d.rechar > 0 ? ' · ' + money(d.rechar) + ' recharacterized as catch-up' : '') + (d.acpExcess > 0 ? ' · ACP ' + money(d.acpExcess) : '')
+      : (d.rechar > 0 ? 'Excess recharacterized as catch-up — no cash refund' : 'No excess contributions to refund');
+    box.appendChild(h('div', { class: 'ks ' + (d.cash > 0 ? 'fail' : 'na') },
+      h('div', { class: 'k', text: 'Total refunds' }), h('div', { class: 'v', text: money(d.cash) }), h('div', { class: 's', text: sub2 })));
+    var v3, s3, c3;
+    if (d.adpPass) { v3 = '—'; s3 = 'Not needed — ADP test passes'; c3 = 'na'; }
+    else if (d.qnec == null) { v3 = '—'; s3 = 'No QNEC option cures this year’s failure'; c3 = 'na'; }
+    else { v3 = money(d.qnec); s3 = 'Lowest-cost QNEC — ' + d.qnecName; c3 = 'pass'; }
+    box.appendChild(h('div', { class: 'ks ' + c3 },
+      h('div', { class: 'k', text: 'Lowest QNEC' }), h('div', { class: 'v', text: v3 }), h('div', { class: 's', text: s3 })));
   }
 
   /* ── warnings ── */
@@ -796,6 +849,7 @@
       var el = $('workbench'); if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
     $('btnChoose').addEventListener('click', function () { $('fileInput').click(); });
+    if ($('ebUpload')) $('ebUpload').addEventListener('click', function () { $('fileInput').click(); });
     $('fileInput').addEventListener('change', function (e) {
       handleFiles(e.target.files);
       e.target.value = ''; // otherwise choosing the same (corrected) file again fires no 'change' and the old results stay on screen
@@ -867,6 +921,10 @@
     syncFormFromPlan();
     setTab('census');
     var sb = $('stickyBar'); sb.hidden = true;
+    // first visit: load the worked sample automatically so the workbench opens filled in (banner marks it as example data)
+    if (!state.table && window.LOODA_NDT_SAMPLE_CSV) {
+      try { loadSample(); } catch (err) { /* leave the empty state if the sample cannot be parsed */ }
+    }
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', init); else init();
 })();

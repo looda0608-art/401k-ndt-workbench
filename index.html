@@ -25,7 +25,7 @@
 <meta name="twitter:title" content="401(k) Nondiscrimination Testing Workbench — ADP/ACP">
 <meta name="twitter:description" content="Census CSV/XLSX → ADP/ACP tests, two-step leveling to $0.01, catch-up recharacterization, top-heavy minimum, 402(g)/415(c) exceptions, deadlines and Form 5330. 100% in your browser.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23070d17'/%3E%3Ctext x='16' y='21' font-size='11' font-weight='700' text-anchor='middle' fill='%234fd1c5' font-family='Arial,sans-serif'%3E401k%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=20261218b">
+<link rel="stylesheet" href="style.css?v=20261230a">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -159,6 +159,14 @@ max-width:1080px;margin:0 auto;padding:0 18px;box-sizing:border-box;font-family:
     <p class="privacy-banner" id="privacyBanner"><strong>100% Local Browser Processing — Zero Server Upload.</strong> Open F12 → Network and confirm 0 requests carrying file data while you load a census and run the test.</p>
   </section>
 
+
+  <!-- first-visit example banner + 3-card key results (UI only) -->
+  <div id="exampleBanner" class="example-banner" role="status" hidden>
+    <span class="eb-tag">EXAMPLE DATA</span>
+    <span class="eb-text"><strong>This is sample data.</strong> The 25-employee Sample Company census was loaded automatically so you can see the whole workbench filled in. Upload your own census CSV / XLSX (or paste from Excel) and this banner goes away.</span>
+    <button id="ebUpload" class="btn small" type="button">Upload my census</button>
+  </div>
+  <div id="keySummary" class="keysum" aria-label="Key results at a glance" hidden></div>
 
   <div class="tabbar" role="tablist" aria-label="Workbench steps">
     <button class="tabbtn" id="tab-census" type="button" role="tab" aria-selected="true" aria-controls="panel-census" data-tab="census"><span>1 · Census</span><span class="t-sub">CSV / XLSX · sample · validation</span></button>
@@ -506,7 +514,7 @@ max-width:1080px;margin:0 auto;padding:0 18px;box-sizing:border-box;font-family:
 <script src="census-parser.js?v=20261224a"></script>
 <script src="engine.js?v=20261224a"></script>
 <script src="sample-data.js?v=20261218a"></script>
-<script src="app.js?v=20261224a"></script>
+<script src="app.js?v=20261230a"></script>
 <!-- looda:cfg -->
 <script>window.LOODA_PAGE={"key":"401k-ndt-workbench","name":"미국 401(k) NDT 워크벤치","name_en":"401(k) Nondiscrimination Testing Workbench","group":"미국 혜택·급여"};</script>
 <script src="/assets/looda-ux.js?v=20261218d" defer></script>
