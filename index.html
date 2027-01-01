@@ -89,8 +89,27 @@
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-T49T0RE5WC');
+  /* GA4 privacy (2027-01-01): page_location/page_referrer carry origin + pathname only.
+     User-input query params (?d=, ?q26= ...) and #hash are stripped; only utm_* and UI lang=en|ko are kept. */
+  (function(){
+    var KEEP = {utm_source:1, utm_medium:1, utm_campaign:1, utm_content:1, utm_term:1};
+    function gaClean(u){
+      try {
+        var x = new URL(u), out = [];
+        x.searchParams.forEach(function(v, k){
+          if (KEEP[k]) out.push(encodeURIComponent(k) + '=' + encodeURIComponent(v));
+          else if (k === 'lang' && (v === 'en' || v === 'ko')) out.push('lang=' + v);
+        });
+        return x.origin + x.pathname + (out.length ? '?' + out.join('&') : '');
+      } catch (e) { return ''; }
+    }
+    var gaRef = '';
+    try { if (document.referrer) gaRef = gaClean(document.referrer); } catch (e) {}
+    /* gtag('set') must run before gtag('js') so the automatic page_view uses the clean URL */
+    gtag('set', { page_location: gaClean(location.href), page_referrer: gaRef });
+    gtag('js', new Date());
+    gtag('config', 'G-T49T0RE5WC', { page_location: gaClean(location.href), page_referrer: gaRef });
+  })();
 </script>
 <style id="ltb-css">
 .ltb{--ltb-line:rgba(128,138,152,.30);--ltb-fill:rgba(128,138,152,.09);--ltb-accent:var(--gold,var(--accent,#4cc9a8));
